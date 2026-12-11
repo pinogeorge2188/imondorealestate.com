@@ -49,6 +49,33 @@ const DATA = { proprietari: { o1: { agent_uid: '', proprietati: [
       await pg.keyboard.press('Escape'); await pg.click('#pvGal .sm >> nth=2'); await pg.waitForTimeout(300); egal(await stare(pg), 3);
       await c.close();
     });
+    t(nume + ' · desktop: zoom, apoi tragere cu butonul apăsat care IESE din scenă (pe bara de sus) și revine → imaginea urmează mouse-ul tot drumul, zoom-ul nu se resetează', async () => {
+      // pentru asta există setPointerCapture: fără el, la ieșirea din scenă tragerea se oprește și imaginea rămâne în urmă
+      const c = await S.context(DATA, { tema }), pg = await S.deschide(c, '/proprietate.html?id=pp_1');
+      await pg.click('#pvGal .big'); await pg.waitForTimeout(300); egal(await stare(pg), 0);
+      const r = await pg.$eval('.imlb-stage', e => { const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, top: b.top }; });
+      const bara = await pg.$eval('.imlb-bar', e => { const b = e.getBoundingClientRect(); return b.top + b.height / 2; });
+      assert.ok(bara < r.top, 'bara de sus e în afara scenei');
+      await pg.mouse.dblclick(r.x, r.y); await pg.waitForTimeout(150);
+      // transform: translate(calc(-50% + 100px), calc(-50% - 351.852px)) scale(2.5) — browserul scrie negativele cu „- ”
+      const poz = () => pg.evaluate(() => { const t = document.querySelector('.imlb-stage img').style.transform;
+        const m = /translate\(calc\(-50% ([+-]) ([\d.]+)px\), calc\(-50% ([+-]) ([\d.]+)px\)\) scale\(([\d.]+)\)/.exec(t);
+        if (!m) return { transform: t, idx: IMONDO_lightbox._state().idx };
+        return { tx: Math.round((m[1] === '-' ? -1 : 1) * m[2]), ty: Math.round((m[3] === '-' ? -1 : 1) * m[4]), z: +(+m[5]).toFixed(2), idx: IMONDO_lightbox._state().idx }; });
+      const aprox = (a, b) => Math.abs(a - b) <= 1;
+      const p0 = await poz(); assert.strictEqual(p0.z, 2.5, JSON.stringify(p0));
+      await pg.mouse.move(r.x, r.y); await pg.mouse.down();
+      await pg.mouse.move(r.x + 100, r.y, { steps: 5 });
+      const p1 = await poz(); assert.ok(aprox(p1.tx - p0.tx, 100) && aprox(p1.ty, p0.ty) && p1.z === 2.5, 'în scenă: ' + JSON.stringify([p0, p1]));
+      await pg.mouse.move(r.x + 100, bara, { steps: 8 });          // în afara scenei, pe bara cu butoane
+      const p2 = await poz(); assert.ok(p2.z === 2.5 && p2.ty < p1.ty, 'în afara scenei imaginea trebuie să urmeze în sus: ' + JSON.stringify([p1, p2]));
+      await pg.mouse.move(r.x + 150, r.y + 20, { steps: 8 });       // înapoi în scenă, alt punct
+      await pg.mouse.up(); await pg.waitForTimeout(100);
+      const p3 = await poz();
+      assert.ok(aprox(p3.tx - p0.tx, 150) && aprox(p3.ty - p0.ty, 20) && p3.z === 2.5 && p3.idx === 0, 'la final imaginea e deplasată exact cât mouse-ul, fără reset: ' + JSON.stringify([p0, p3]));
+      assert.ok((await stare(pg)).deschis, 'vizualizatorul a rămas deschis');
+      await c.close();
+    });
     t(nume + ' · tabletă (768 px, atingere): săgețile se văd și o atingere pe › / ‹ schimbă imaginea; glisarea merge', async () => {
       const c = await S.context(DATA, { tema, ecran: { viewport: { width: 768, height: 1024 }, hasTouch: true, isMobile: true } }), pg = await S.deschide(c, '/proprietate.html?id=pp_1');
       await pg.click('#pvGal .big'); await pg.waitForTimeout(300); egal(await stare(pg), 0);
