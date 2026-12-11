@@ -153,7 +153,7 @@ window.T_SHARED = {
     'Treci la tema de noapte': 'Switch to dark theme', 'Treci la tema de zi': 'Switch to light theme',
     'Temă de noapte': 'Dark theme', 'Temă de zi': 'Light theme',
     'Cookie-uri': 'Cookies',
-    'Folosim cookie-uri strict necesare pentru funcționarea site-ului și, doar cu acordul tău, cookie-uri de analiză (Google Analytics).': 'We use cookies that are strictly necessary for the site to work and, only with your consent, analytics cookies (Google Analytics).',
+    'Folosim Google Analytics doar cu acordul tău.': 'We use Google Analytics only with your consent.', 'Detalii': 'Details',
     'Politica de cookie-uri': 'Cookie Policy', 'Refuz opționalele': 'Decline optional', 'Accept toate': 'Accept all',
     'Se trimite...': 'Sending...', 'Eroare — reîncearcă': 'Error — try again',
     'Nume *': 'Name *', 'Telefon *': 'Phone *', 'Telefon': 'Phone', 'Mesaj': 'Message', 'Trimite →': 'Send →',

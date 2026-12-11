@@ -51,7 +51,7 @@ async function loadPropertyById(id){
 let gImgs=[], gIdx=0, gReal=false;
 function buildGallery(){
   var g=$('fGallery'); if(!g) return;
-  g.innerHTML = '<div class="gal-main"><img id="fMainImg" src="'+esc(gImgs[0])+'" alt="" loading="eager" onclick="fisaFull()" onerror="this.src=\''+FALLBACK_IMG+'\'">'
+  g.innerHTML = '<div class="gal-main"><img id="fMainImg" src="'+esc(gImgs[0])+'" alt="" loading="eager" onclick="fisaFull()" onerror="this.onerror=null;this.src=\''+FALLBACK_IMG+'\'">'
     + (gImgs.length>1 ? '<button class="gal-nav gal-prev" onclick="fisaNav(-1)" aria-label="Anterior">‹</button><button class="gal-nav gal-next" onclick="fisaNav(1)" aria-label="Următor">›</button>' : '')
     + '</div>'
     + (gImgs.length>1 ? '<div class="gal-thumbs" id="fThumbs">'+gImgs.map(function(u,i){ return '<img class="'+(i===0?'on':'')+'" src="'+esc(u)+'" onclick="fisaGo('+i+')" loading="lazy" alt="" onerror="this.style.display=\'none\'">'; }).join('')+'</div>' : '');

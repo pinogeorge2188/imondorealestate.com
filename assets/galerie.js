@@ -26,7 +26,7 @@
     + '.pv-gal.n1{grid-template-columns:1fr}.pv-gal.n1 .big{grid-row:1/4}'
     + '.pv-gal.n2 .sm{grid-row:span 3}.pv-gal.n3 .sm{grid-row:span 1}.pv-gal.n3 .sm:nth-of-type(3){grid-row:2/4}'
     + ".pv-gal .more{position:absolute;inset:0;background:rgba(13,13,13,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Poppins',sans-serif;font-size:1.05rem;font-weight:500;letter-spacing:.04em}"
-    + ".pv-badge{position:absolute;top:1rem;left:1rem;z-index:2;font-family:'Poppins',sans-serif;font-size:.62rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;padding:.4rem .9rem;background:#0D0D0D;color:#fff}"
+    + ".pv-badge{position:absolute;top:1rem;left:1rem;z-index:2;font-family:'Poppins',sans-serif;font-size:.82rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;padding:.4rem .9rem;background:#0D0D0D;color:#fff}"
     + '.pv-badge.i{background:#C9A84C;color:#0D0D0D}'
     // schițele: fundal crem și pe tema de noapte — planurile sunt de obicei linii închise pe fond transparent
     + '.pd-schite{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.8rem}'

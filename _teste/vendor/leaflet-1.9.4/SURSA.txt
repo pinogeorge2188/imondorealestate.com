@@ -1,1 +1,0 @@
-Leaflet 1.9.4 (BSD-2-Clause), din registrul npm (pachetul leaflet@1.9.4), identic cu https://unpkg.com/leaflet@1.9.4/dist/. Folosit doar de _teste/site-harta.test.js, în locul descărcării de pe unpkg.
