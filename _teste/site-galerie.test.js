@@ -44,8 +44,8 @@ const FAKE_APP = `export function initializeApp(c, n) { return { name: n }; } ex
     { id: 'pp_b', denumire: 'Fara schite', status: 'Activ', tip_tranzactie: 'Vânzare', tipologie: 'Apartament', zona: 'Pipera', pret: 95000, poze: [I('orizontal.svg')] }] } };
   const { chromium } = loadPlaywright();
   const browser = await chromium.launch();
-  async function open(urlPath, vp) {
-    const page = await browser.newPage({ viewport: vp || { width: 1366, height: 900 } }); const errors = [];
+  async function open(urlPath, vp, atingere) {
+    const page = await browser.newPage(Object.assign({ viewport: vp || { width: 1366, height: 900 } }, atingere ? { hasTouch: true, isMobile: true } : {})); const errors = [];
     page.on('pageerror', e => errors.push(String(e.message || e)));
     await page.route('**/*', route => {
       const u = route.request().url();
@@ -89,7 +89,7 @@ const FAKE_APP = `export function initializeApp(c, n) { return { name: n }; } ex
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'ecran-complet-schita.png') });
     assert.deepStrictEqual(errors, []); await page.close();
   });
-  t('ecran complet: click pe poză (imaginea întreagă, pe crem), dublu-click = zoom 2,5×, butonul + mai mărește, săgeata → următoarea (zoom resetat), Esc închide', async () => {
+  t('ecran complet: click pe poză (imaginea întreagă, pe crem), dublu-click = zoom 2,5×, butonul + mai mărește, tasta → următoarea (zoom resetat), Esc închide', async () => {
     const { page, errors } = await open('/proprietate.html?id=pp_7ymntey2');
     await page.waitForSelector('#pvGal .big'); await page.click('#pvGal .big'); await page.waitForTimeout(150);
     let st = await page.evaluate(() => IMONDO_lightbox._state()); assert.ok(st.open && st.idx === 0 && /vertical/.test(st.src));
@@ -108,13 +108,20 @@ const FAKE_APP = `export function initializeApp(c, n) { return { name: n }; } ex
     await page.waitForSelector('#pvGal .sm'); await page.click('#pvGal .sm >> nth=0'); await page.waitForTimeout(100);
     const st = await page.evaluate(() => IMONDO_lightbox._state()); assert.ok(st.open && st.idx === 1, JSON.stringify(st)); await page.close();
   });
-  t('mobil (390 px): mozaicul pe o coloană, fără derulare orizontală; click → ecran complet, dublu-tap face zoom', async () => {
-    const { page, errors } = await open('/proprietate.html?id=pp_7ymntey2', { width: 390, height: 844 });
+  t('mobil (390 px, atingere): mozaicul pe o coloană, fără derulare orizontală; atingere → ecran complet; dublu-tap REAL face zoom, al doilea îl anulează', async () => {
+    const { page, errors } = await open('/proprietate.html?id=pp_7ymntey2', { width: 390, height: 844 }, true);
     await page.waitForSelector('#pvGal .big'); await page.waitForTimeout(300);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390));
     if (SHOTS) await page.locator('#pvGal').screenshot({ path: path.join(SHOTS, 'galerie-mobil-verticala.png') });
-    await page.click('#pvGal .big'); await page.waitForTimeout(100);
+    await page.tap('#pvGal .big'); await page.waitForTimeout(150);
     const st = await page.evaluate(() => IMONDO_lightbox._state()); assert.ok(st.open);
+    // dublu-tap prin evenimente de atingere reale (touchStart / touchEnd), nu prin apeluri de funcții
+    const c = await page.context().newCDPSession(page), m = await page.$eval('.imlb-stage', e => { const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; });
+    const tap = async () => { await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [m] }); await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
+    await tap(); await page.waitForTimeout(80); await tap(); await page.waitForTimeout(150);
+    assert.ok(Math.abs((await page.evaluate(() => IMONDO_lightbox._state().z)) - 2.5) < 0.01, 'dublu-tap → zoom 2,5×');
+    await page.waitForTimeout(400); await tap(); await page.waitForTimeout(80); await tap(); await page.waitForTimeout(150);
+    assert.strictEqual(await page.evaluate(() => IMONDO_lightbox._state().z), 1, 'al doilea dublu-tap → înapoi la 1×');
     assert.deepStrictEqual(errors, []); await page.close();
   });
   t('cardul din listă: coperta e prima FOTOGRAFIE, nu schița (chiar dacă schița e prima în CRM); tăierea pe card rămâne', async () => {

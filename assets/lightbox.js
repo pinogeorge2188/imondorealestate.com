@@ -24,7 +24,7 @@
 .imlb-hint{text-align:center;color:rgba(13,13,13,.45);font-family:'Jost','Poppins',sans-serif;font-size:.72rem;padding:.4rem 0 .8rem}
 @media(max-width:600px){.imlb-nav{display:none!important}}`;
   let root, stage, img, cnt, lbl, list = [], idx = 0, z = 1, tx = 0, ty = 0;
-  const ptr = new Map(); let pinch0 = null, pan0 = null, lastTap = 0, swipe0 = null;
+  const ptr = new Map(); let pinch0 = null, pan0 = null, lastTap = 0, swipe0 = null, lastTouch = 0;
 
   function build() {
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
@@ -43,7 +43,9 @@
       ({ x: close, prev: () => go(-1), next: () => go(1), in: () => zoomAt(z * 1.6), out: () => zoomAt(z / 1.6) })[a.dataset.a]();
     });
     stage.addEventListener('wheel', ev => { ev.preventDefault(); zoomAt(z * (ev.deltaY < 0 ? 1.2 : 1 / 1.2), ev.clientX, ev.clientY); }, { passive: false });
-    stage.addEventListener('dblclick', ev => { ev.preventDefault(); toggleZoom(ev.clientX, ev.clientY); });
+    // dublu-click doar pentru mouse: la atingere, dublu-tap-ul e tratat în down(), iar browserul trimite și un dblclick
+    // pentru același gest — cele două se anulau (zoom, apoi imediat înapoi la 1×). 11.12.2026
+    stage.addEventListener('dblclick', ev => { ev.preventDefault(); if (Date.now() - lastTouch < 800) return; toggleZoom(ev.clientX, ev.clientY); });
     stage.addEventListener('pointerdown', down); stage.addEventListener('pointermove', move);
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => stage.addEventListener(t, up));
     document.addEventListener('keydown', ev => {
@@ -78,7 +80,7 @@
     ptr.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch0 = { d: Math.hypot(a.x - b.x, a.y - b.y), z, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; pan0 = null; swipe0 = null; return; }
     if (ev.pointerType !== 'mouse') {   // dublu-tap pe telefon
-      const now = Date.now(); if (now - lastTap < 300) { toggleZoom(ev.clientX, ev.clientY); lastTap = 0; return; } lastTap = now;
+      const now = Date.now(); lastTouch = now; if (now - lastTap < 300) { toggleZoom(ev.clientX, ev.clientY); lastTap = 0; return; } lastTap = now;
     }
     if (z > 1.01) { pan0 = { x: ev.clientX, y: ev.clientY, tx, ty }; stage.classList.add('drag'); }
     else swipe0 = { x: ev.clientX, y: ev.clientY };
