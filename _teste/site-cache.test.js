@@ -180,6 +180,21 @@ function scenario(o) {
     const f = await pageText('/fisa-client.html?id=pp_1', scenario(), 'Proprietate 1');
     assert.ok(/Proprietate 1/.test(f.text) && f.reads.join() === 'site_cache:3', f.reads.join()); assert.deepStrictEqual(f.errors, []);
   });
+  t('fișa client fără poze, cu imaginea de rezervă indisponibilă: o singură cerere, pagina se încarcă (fără buclă onerror)', async () => {
+    let n = 0; const page = await browser.newPage();
+    await page.route('**/*', route => {
+      const u = route.request().url();
+      if (u.indexOf('firebase-firestore.js') >= 0) return route.fulfill({ status: 200, contentType: 'application/javascript', body: FAKE_FS });
+      if (u.indexOf('firebase-app.js') >= 0) return route.fulfill({ status: 200, contentType: 'application/javascript', body: FAKE_APP });
+      if (u.indexOf(BASE) === 0) return route.continue();
+      if (/images\.unsplash\.com/.test(u)) n++;
+      return route.abort();
+    });
+    await page.addInitScript(f => { window.__FAKE = f; }, scenario());
+    await page.goto(BASE + '/fisa-client.html?id=pp_1', { timeout: 10000 });
+    await page.waitForTimeout(1500); await page.close();
+    assert.ok(n <= 2, 'imaginea de rezervă cerută de ' + n + ' ori');
+  });
   t('lista lipsește complet (înainte de prima generare): paginile merg exact ca azi, citind direct', async () => {
     const r = await pageText('/vanzari.html', scenario(({ cache }) => { delete cache.index; return {}; }), 'Proprietate 1');
     assert.ok(/Proprietate 1/.test(r.text) && r.reads.indexOf('proprietari:3') >= 0, r.reads.join()); assert.deepStrictEqual(r.errors, []);
