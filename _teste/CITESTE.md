@@ -1,0 +1,20 @@
+# Testele site-ului
+
+Folderul începe cu „_”, așa că GitHub Pages **nu îl publică**: testele stau lângă cod, fără să fie pe site.
+
+**Toate:** `node _teste/toate.js`
+**Unul singur:** `node _teste/site-vizualizator.test.js`
+
+Au nevoie de Node 18+ și Playwright (`npm i -g playwright`). Firebase e simulat, iar fotografiile externe sunt înlocuite cu imagini generate, deci testele nu ating datele reale și nici internetul.
+
+| Fișier | Ce verifică |
+|---|---|
+| site-vizualizator | ecranul complet: săgeți, taste, glisare, contor, pe zi și pe noapte, desktop / tabletă / telefon |
+| site-galerie | mozaicul de pe pagina proprietății și schițele |
+| site-cache | lista din cache și citirile Firestore |
+| site-adresa | adresa exactă nu apare nicăieri public |
+| site-harta | pin exact / cerc pe zonă |
+| site-limba | RO / EN, singularul, întrebarea fără vizionare, calculatorul |
+| site-consimtamant | cookie-uri doar după acord, bifa de acord pe formulare |
+
+O corecție nouă vine cu testul ei, care trebuie să pice pe codul vechi.

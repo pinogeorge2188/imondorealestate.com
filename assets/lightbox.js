@@ -71,6 +71,9 @@
   }
   function toggleZoom(cx, cy) { zoomAt(z > 1.01 ? 1 : 2.5, cx, cy); }
   function down(ev) {
+    // săgețile sunt butoane ÎN scenă: fără captură pentru ele. Cu captura pe scenă, browserele noi (Chromium ~2025+)
+    // trimit click-ul scenei, nu butonului, iar săgeata nu mai făcea nimic (vizualizatorul rămânea pe prima poză). 10.12.2026
+    if (ev.target.closest && ev.target.closest('button')) return;
     stage.setPointerCapture && stage.setPointerCapture(ev.pointerId);
     ptr.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch0 = { d: Math.hypot(a.x - b.x, a.y - b.y), z, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; pan0 = null; swipe0 = null; return; }
