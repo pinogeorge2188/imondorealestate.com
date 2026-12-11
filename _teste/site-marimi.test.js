@@ -45,6 +45,15 @@ const ECRANE = [['1440', { viewport: { width: 1440, height: 900 } }], ['390', { 
       assert.deepStrictEqual(gasit, []); await c.close();
     });
   }
+  /* BANNERUL DE COOKIE-URI (11.12.2026): compact — o linie de text (~12px), două butoane (≥12px), titlul proprietății rămâne vizibil deasupra lui */
+  for (const [lat, ecran, hMax] of [['1440', ECRANE[0][1], 64], ['390', ECRANE[1][1], 90]]) t('bannerul de cookie-uri @' + lat + ': cel mult ' + hMax + 'px înălțime, o linie de text, butoane ≥12px, titlul proprietății vizibil', async () => {
+    const c = await S.context(DATA, { ecran }); await c.addInitScript(() => { try { localStorage.removeItem('imondo_cookie'); } catch (e) {} });
+    const pg = await S.deschide(c, '/proprietate.html?id=pp_1');
+    const r = await pg.evaluate(() => { const b = document.querySelector('.imck'), p = b.querySelector('p'), h1 = document.getElementById('pvTitle'), ef = e => parseFloat(getComputedStyle(e).fontSize) * (/IMONDO Poppins/.test(getComputedStyle(e).fontFamily.split(',')[0]) ? .9 : 1);
+      return { h: b.getBoundingClientRect().height, linii: Math.round(p.getBoundingClientRect().height / parseFloat(getComputedStyle(p).lineHeight)), text: ef(p), butoane: [...b.querySelectorAll('button')].map(ef), titluSub: h1.getBoundingClientRect().bottom, bannerSus: b.getBoundingClientRect().top }; });
+    assert.ok(r.h <= hMax, 'înălțime ' + r.h); assert.strictEqual(r.linii, 1); assert.ok(r.text >= 12 && r.text < 13, 'text ' + r.text);
+    assert.ok(r.butoane.length === 2 && r.butoane.every(x => x >= 12), 'butoane ' + r.butoane); assert.ok(r.titluSub <= r.bannerSus, JSON.stringify(r)); await c.close();
+  });
   t('nicio eroare JavaScript', async () => { assert.deepStrictEqual(S.erori, []); });
   await ruleaza(tests, S.inchide);
 })();
