@@ -1,0 +1,6 @@
+Leaflet 1.9.4 (licență BSD-2-Clause, textul în LICENSE), găzduit pe site din 11.12.2026.
+Sursa: registrul npm, pachetul leaflet@1.9.4, folderul dist/ — fișiere identice cu https://unpkg.com/leaflet@1.9.4/dist/.
+Integritatea pachetului (npm, verificată la descărcare):
+sha512-nxS1ynzJOmOlHp+iL3FyWqK89GtNL8U8rvlMOsQdTTssxZwCXh8N2NB3GDQOL+YR3XnWyZAxwQixURb+FA74PA==
+Motiv: proprietate.html și proiect.html (paginile cu formularul de contact) nu mai rulează cod servit de un CDN extern.
+La actualizare: se înlocuiesc fișierele din pachetul npm și se schimbă versiunea în cale (assets/vendor/leaflet-X.Y.Z), ca browserele să nu păstreze copia veche.

@@ -7,12 +7,11 @@ export async function getDocs(ref){const c=(window.__FAKE||{})[ref.col]||{};cons
 export async function getDoc(ref){return{exists:()=>false,data:()=>undefined}} export const query=x=>x,where=()=>null,orderBy=()=>null;`;
 const FAKE_APP = `export function initializeApp(c,n){return{name:n}} export function getApps(){return[]}`;
 /* LEAFLET REAL (11.12.2026; înainte era un Leaflet fals care doar înregistra apelurile, deci o hartă stricată trecea).
-   Aceeași versiune ca pe site (1.9.4), din _teste/vendor (identică cu unpkg). Un singur adaos: un „init hook” al Leaflet care
+   Aceeași versiune ca pe site (1.9.4), cea găzduită pe site, assets/vendor/leaflet-1.9.4. Un singur adaos: un „init hook” al Leaflet care
    ține minte hărțile create, ca testul să le poată citi zoom-ul, centrul și straturile reale.
    Dalele (tile.openstreetmap.org) NU se descarcă: cererile lor sunt notate (zoom și coordonate) și blocate. */
-const VENDOR = path.join(__dirname, 'vendor', 'leaflet-1.9.4');
+const VENDOR = path.join(SITE, 'assets', 'vendor', 'leaflet-1.9.4');
 const REAL_L = fs.readFileSync(path.join(VENDOR, 'leaflet.js'), 'utf8') + '\n;L.Map.addInitHook(function () { (window.__harti = window.__harti || []).push(this); });';
-const REAL_CSS = fs.readFileSync(path.join(VENDOR, 'leaflet.css'), 'utf8');
 const base = { status: 'Activ', tip_tranzactie: 'Vânzare', pret: 100000, tipologie: 'Apartament', poze: [] };
 const PROPS = [
   { ...base, id: 'pp_pin', zona: 'Floreasca', latitudine: 44.47, longitudine: 26.11, pozitie_exacta: true },
@@ -34,8 +33,7 @@ const PROPS = [
     await c.route('**/*', route => { const u = route.request().url();
       if (u.includes('firebase-firestore.js')) return route.fulfill({ status: 200, contentType: 'application/javascript', body: FAKE_FS });
       if (u.includes('firebase-app.js')) return route.fulfill({ status: 200, contentType: 'application/javascript', body: FAKE_APP });
-      if (u.includes('unpkg.com/leaflet') && u.endsWith('.js')) return leaflet ? route.fulfill({ status: 200, contentType: 'application/javascript', body: REAL_L }) : route.abort();
-      if (u.includes('unpkg.com/leaflet') && u.endsWith('.css')) return route.fulfill({ status: 200, contentType: 'text/css', body: REAL_CSS });
+      if (u.startsWith(BASE + '/assets/vendor/leaflet-1.9.4/leaflet.js')) return leaflet ? route.fulfill({ status: 200, contentType: 'application/javascript', body: REAL_L }) : route.abort();
       const d = /tile\.openstreetmap\.org\/(\d+)\/(\d+)\/(\d+)\.png/.exec(u); if (d) { dale.push(d.slice(1).map(Number)); return route.abort(); }
       if (selectie && u.endsWith('/assets/selectie-homepage.js')) return route.fulfill({ status: 200, contentType: 'application/javascript', body: 'window.IMONDO_SELECTIE_HOMEPAGE=' + JSON.stringify(selectie) + ';' });
       if (u.startsWith(BASE)) return route.continue(); return route.abort(); });
@@ -96,7 +94,7 @@ const PROPS = [
   t('fără coordonate și fără zonă: secțiunea Localizare dispare complet', async () => {
     const pg = await pagina('/proprietate.html?id=pp_fara'); const s = await stare(pg); assert.strictEqual(s.sec, 'none'); await pg._c.close();
   });
-  t('Leaflet indisponibil (unpkg căzut): pagina nu se strică, rămâne linkul', async () => {
+  t('Leaflet nu se încarcă: pagina nu se strică, rămâne linkul', async () => {
     const pg = await pagina('/proprietate.html?id=pp_pin', { leaflet: false }); const s = await stare(pg);
     assert.strictEqual(s.real, 'none'); assert.ok(s.link.includes('query=44.47,26.11')); assert.ok((await pg.textContent('#pdMapText')).includes('Floreasca')); await pg._c.close();
   });
