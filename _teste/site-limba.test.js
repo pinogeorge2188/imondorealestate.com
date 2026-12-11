@@ -96,6 +96,46 @@ const RO = /[ăâîșțşţĂÂÎȘȚ]|\b(și|pentru|vezi|camere|cameră|băi|ba
     assert.deepStrictEqual(await pg.evaluate(() => [document.getElementById('pdAgTip').value, document.getElementById('pdAgT').required, document.getElementById('pdAgE').required]), ['vizionare', true, false]);
     await c.close();
   });
+  /* TRIMITEREA formularului din panou (11.12.2026). Cererea către Formspree e INTERCEPTATĂ în browser: nu pleacă nimic
+     (planul gratuit are ~50 de trimiteri pe lună); se verifică exact ce s-ar fi trimis. */
+  async function formspree(pg) {
+    const trimise = [];
+    await pg.route('**/formspree.io/**', async route => {
+      const r = route.request(), corp = (r.postDataBuffer() || Buffer.from('')).toString('utf8'), f = {};
+      for (const m of corp.matchAll(/name="([^"]+)"\r\n\r\n([\s\S]*?)\r\n--/g)) f[m[1]] = m[2];
+      trimise.push({ url: r.url(), metoda: r.method(), f });
+      await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+    });
+    return trimise;
+  }
+  t('3b. întrebarea se TRIMITE: fără bifa de acord nu pleacă nimic; cu ea, pleacă o cerere cu tipul, subiectul, referința și datele vizitatorului; telefonul poate lipsi', async () => {
+    const c = await ctx(); const pg = await deschide(c, '/proprietate.html?id=pp_1'); const trimise = await formspree(pg);
+    await pg.click('.pv-intreb'); await pg.waitForTimeout(150);
+    await pg.fill('#pdAgN', 'Ana Test'); await pg.fill('#pdAgE', 'ana@example.com'); await pg.fill('#pdAgMsg', 'Are boxă?');
+    await pg.click('#pdAgForm button[type=submit]'); await pg.waitForTimeout(400);
+    assert.strictEqual(trimise.length, 0, 'fără bifa de acord nu se trimite nimic');
+    await pg.check('#pdAgForm input[name=acord_confidentialitate]');
+    await pg.click('#pdAgForm button[type=submit]'); await pg.waitForTimeout(600);
+    assert.strictEqual(trimise.length, 1, 'o singură cerere');
+    const { url, metoda, f } = trimise[0];
+    assert.deepStrictEqual([url, metoda], ['https://formspree.io/f/mwvzagkq', 'POST']);
+    assert.deepStrictEqual({ tip: f.tip_cerere, subiect: f._subject, ref: f.proprietate_ref, nume: f.nume, email: f.email, tel: f.telefon, mesaj: f.mesaj, acord: f.acord_confidentialitate, sursa: f.sursa },
+      { tip: 'intrebare', subiect: '[ÎNTREBARE] Cerere de pe pagina proprietății — ref. pp_1', ref: 'pp_1', nume: 'Ana Test', email: 'ana@example.com', tel: '', mesaj: 'Are boxă?', acord: 'da', sursa: 'pagina proprietății' });
+    assert.ok(f.politica_versiune, 'versiunea politicii se trimite');
+    assert.ok(await pg.isVisible('#pvPanel .fok') && !(await pg.isVisible('#pdAgForm')), 'mesajul de mulțumire apare, formularul dispare');
+    await c.close();
+  });
+  t('3c. vizionarea cere telefonul: fără el nu pleacă nimic; cu el, cererea are tipul „vizionare”', async () => {
+    const c = await ctx(); const pg = await deschide(c, '/proprietate.html?id=pp_1'); const trimise = await formspree(pg);
+    await pg.click('[data-cerere="vizionare"]'); await pg.waitForTimeout(150);
+    await pg.fill('#pdAgN', 'Ion Test'); await pg.check('#pdAgForm input[name=acord_confidentialitate]');
+    await pg.click('#pdAgForm button[type=submit]'); await pg.waitForTimeout(400);
+    assert.strictEqual(trimise.length, 0, 'fără telefon nu se trimite');
+    await pg.fill('#pdAgT', '0722 000 000'); await pg.click('#pdAgForm button[type=submit]'); await pg.waitForTimeout(600);
+    assert.strictEqual(trimise.length, 1);
+    assert.deepStrictEqual([trimise[0].f.tip_cerere, trimise[0].f.telefon, trimise[0].f._subject], ['vizionare', '0722 000 000', 'Cerere de pe pagina proprietății — ref. pp_1']);
+    await c.close();
+  });
   t('4. calculatorul: cifrele din site_cache/index (citit oricum) — ZERO citiri separate; fără cifre în index → calculatorul nu apare', async () => {
     const c = await ctx(); const pg = await deschide(c, '/proprietate.html?id=pp_1');
     assert.ok(await pg.isVisible('#pvCalcSec')); assert.strictEqual((await pg.innerText('#pvRata')).trim(), '1.786 €');
