@@ -65,6 +65,16 @@ const FAKE_APP = `export function initializeApp(c, n) { return { name: n }; } ex
     if (cs.objectFit === 'contain') return 1;
     return ir > br ? br / ir : ir / br;   // cover: fracția păstrată pe latura tăiată
   }, sel);
+  /* CE SE VEDE (11.12.2026): culoarea reală de pe ecran, dintr-o captură, nu starea internă. Fiecare imagine de test are altă culoare. */
+  const { culoareLa } = require('./_comun');
+  const CUL = { vertical: [170, 200, 230], patrat: [200, 230, 190], orizontal: [230, 210, 170], schita: [255, 255, 255], 'fundal crem': [249, 245, 238] };
+  async function seVede(page, x, y) {
+    const c = await culoareLa(page, x, y); let best = null, dmin = 1e9;
+    for (const k in CUL) { const e = CUL[k], d = Math.hypot(c[0] - e[0], c[1] - e[1], c[2] - e[2]); if (d < dmin) { dmin = d; best = k; } }
+    return dmin < 10 ? best : 'altceva (' + c.join(',') + ')';
+  }
+  const centru = (page, sel) => page.$eval(sel, e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  const peEcran = async page => { const m = await centru(page, '.imlb-stage'); return seVede(page, m.x, m.y); };   // poza afișată în ecranul complet
   const tests = []; const t = (n, f) => tests.push({ n, f });
 
   t('pagina anunțului (desktop, din 23.10.2026): mozaic — o fotografie mare + celelalte, doar fotografiile; schița NU e în galerie', async () => {
@@ -73,6 +83,9 @@ const FAKE_APP = `export function initializeApp(c, n) { return { name: n }; } ex
     const srcs = await page.$$eval('#pvGal img', a => a.map(i => i.getAttribute('src').split('/').pop()));
     assert.deepStrictEqual(srcs, ['vertical.svg', 'patrat.svg', 'orizontal.svg'], 'galeria: doar fotografiile, schița separat');
     assert.strictEqual(await page.$$eval('#pvGal .big', a => a.length), 1);
+    // ce se vede efectiv în fiecare căsuță a mozaicului, în ordine
+    const vazut = []; for (let i = 0; i < 3; i++) { const m = await centru(page, '#pvGal button >> nth=' + i); vazut.push(await seVede(page, m.x, m.y)); }
+    assert.deepStrictEqual(vazut, ['vertical', 'patrat', 'orizontal'], 'pe ecran, în mozaic');
     if (SHOTS) await page.locator('#pvGal').screenshot({ path: path.join(SHOTS, 'galerie-desktop-verticala.png') });
     assert.deepStrictEqual(errors, []); await page.close();
   });
@@ -83,6 +96,7 @@ const FAKE_APP = `export function initializeApp(c, n) { return { name: n }; } ex
     await page.click('#pdSchite button'); await page.waitForTimeout(150);
     const st = await page.evaluate(() => IMONDO_lightbox._state());
     assert.ok(st.open && /schita\.svg$/.test(st.src), JSON.stringify(st));
+    assert.strictEqual(await peEcran(page), 'schita', 'pe ecran se vede schița');
     assert.strictEqual(await page.$eval('.imlb-lbl', e => e.textContent), 'Schiță');
     assert.strictEqual(await page.$eval('.imlb', e => getComputedStyle(e).backgroundColor), 'rgb(249, 245, 238)');
     assert.strictEqual(await page.$eval('.imlb-stage img', e => getComputedStyle(e).objectFit), 'contain');
@@ -93,12 +107,17 @@ const FAKE_APP = `export function initializeApp(c, n) { return { name: n }; } ex
     const { page, errors } = await open('/proprietate.html?id=pp_7ymntey2');
     await page.waitForSelector('#pvGal .big'); await page.click('#pvGal .big'); await page.waitForTimeout(150);
     let st = await page.evaluate(() => IMONDO_lightbox._state()); assert.ok(st.open && st.idx === 0 && /vertical/.test(st.src));
+    assert.strictEqual(await peEcran(page), 'vertical', 'pe ecran, la deschidere');
     assert.strictEqual(await page.$eval('.imlb-stage img', e => getComputedStyle(e).objectFit), 'contain', 'pe tot ecranul imaginea e întreagă');
     const box = await page.$eval('.imlb-stage', e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 3 }; });
     await page.mouse.dblclick(box.x, box.y); st = await page.evaluate(() => IMONDO_lightbox._state()); assert.ok(Math.abs(st.z - 2.5) < 0.01, 'zoom ' + st.z);
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'ecran-complet-zoom.png') });
     await page.click('.imlb [data-a="in"]'); st = await page.evaluate(() => IMONDO_lightbox._state()); assert.ok(st.z > 3.9 && st.z <= 5, 'zoom ' + st.z);
+    assert.strictEqual(await peEcran(page), 'vertical', 'pe ecran, mărită');
     await page.keyboard.press('ArrowRight'); st = await page.evaluate(() => IMONDO_lightbox._state()); assert.ok(st.idx === 1 && st.z === 1 && /patrat/.test(st.src));
+    await page.waitForTimeout(150); assert.strictEqual(await peEcran(page), 'patrat', 'pe ecran, după tasta →');
+    await page.click('.imlb-next'); await page.waitForTimeout(150); assert.strictEqual(await peEcran(page), 'orizontal', 'pe ecran, după click pe ›');
+    await page.click('.imlb-prev'); await page.waitForTimeout(150); assert.strictEqual(await peEcran(page), 'patrat', 'pe ecran, după click pe ‹');
     await page.keyboard.press('Escape'); st = await page.evaluate(() => IMONDO_lightbox._state()); assert.ok(!st.open);
     assert.strictEqual(await page.evaluate(() => document.body.style.overflow), '', 'derularea paginii revine');
     assert.deepStrictEqual(errors, []); await page.close();
@@ -106,7 +125,8 @@ const FAKE_APP = `export function initializeApp(c, n) { return { name: n }; } ex
   t('click pe o fotografie mică → ecranul complet pornește de la ea', async () => {
     const { page } = await open('/proprietate.html?id=pp_7ymntey2');
     await page.waitForSelector('#pvGal .sm'); await page.click('#pvGal .sm >> nth=0'); await page.waitForTimeout(100);
-    const st = await page.evaluate(() => IMONDO_lightbox._state()); assert.ok(st.open && st.idx === 1, JSON.stringify(st)); await page.close();
+    const st = await page.evaluate(() => IMONDO_lightbox._state()); assert.ok(st.open && st.idx === 1, JSON.stringify(st));
+    await page.waitForTimeout(150); assert.strictEqual(await peEcran(page), 'patrat', 'pe ecran se vede poza apăsată'); await page.close();
   });
   t('mobil (390 px, atingere): mozaicul pe o coloană, fără derulare orizontală; atingere → ecran complet; dublu-tap REAL face zoom, al doilea îl anulează', async () => {
     const { page, errors } = await open('/proprietate.html?id=pp_7ymntey2', { width: 390, height: 844 }, true);
@@ -115,6 +135,7 @@ const FAKE_APP = `export function initializeApp(c, n) { return { name: n }; } ex
     if (SHOTS) await page.locator('#pvGal').screenshot({ path: path.join(SHOTS, 'galerie-mobil-verticala.png') });
     await page.tap('#pvGal .big'); await page.waitForTimeout(150);
     const st = await page.evaluate(() => IMONDO_lightbox._state()); assert.ok(st.open);
+    assert.strictEqual(await peEcran(page), 'vertical', 'pe ecran, pe telefon');
     // dublu-tap prin evenimente de atingere reale (touchStart / touchEnd), nu prin apeluri de funcții
     const c = await page.context().newCDPSession(page), m = await page.$eval('.imlb-stage', e => { const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; });
     const tap = async () => { await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [m] }); await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
