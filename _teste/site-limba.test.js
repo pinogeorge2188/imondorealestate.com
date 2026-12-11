@@ -197,7 +197,7 @@ const RO = /[ăâîșțşţĂÂÎȘȚ]|\b(și|pentru|vezi|camere|cameră|băi|ba
     const c = await ctx('en'); await c.addInitScript(() => { try { localStorage.removeItem('imondo_cookie'); } catch (e) {} });
     const pg = await deschide(c, '/proprietate.html?id=pp_1'); await pg.waitForTimeout(400);
     const b = (await pg.innerText('.imck')).replace(/\s+/g, ' ');
-    assert.ok(/We use cookies/.test(b) && /Accept all/i.test(b) && /Decline optional/i.test(b) && !/Folosim|Accept toate/.test(b), b);
+    assert.ok(/We use Google Analytics only with your consent/.test(b) && /Details/.test(b) && /Accept all/i.test(b) && /Decline optional/i.test(b) && !/Folosim|Accept toate/.test(b), b);
     await pg.click('.imck button[data-v="essential"]');
     await pg.click('#pvGal .big'); await pg.waitForTimeout(300);
     assert.strictEqual(await pg.getAttribute('.imlb [data-a="x"]', 'aria-label'), 'Close');

@@ -42,19 +42,20 @@
   }
 
   const CSS = `
-.imck{position:fixed;left:0;right:0;bottom:0;z-index:9000;background:#1A1714;border-top:1px solid rgba(201,168,76,.25);padding:1.1rem 4%;display:flex;gap:1.2rem;align-items:center;justify-content:space-between;flex-wrap:wrap;font-family:'IMONDO Poppins','Poppins',sans-serif}
-.imck p{margin:0;font-size:.98rem;line-height:1.6;color:rgba(255,255,255,.72);max-width:680px}
+.imck{position:fixed;left:0;right:0;bottom:0;z-index:9000;background:#1A1714;border-top:1px solid rgba(201,168,76,.25);padding:.6rem 4%;padding-bottom:max(.6rem,env(safe-area-inset-bottom));display:flex;gap:.55rem 1.4rem;align-items:center;justify-content:center;flex-wrap:wrap;font-family:'IMONDO Poppins','Poppins',sans-serif}
+.imck p{margin:0;font-size:.84rem;line-height:1.4;color:rgba(255,255,255,.78);text-align:center}
 .imck a{color:#C9A84C}
-.imck-b{display:flex;gap:.6rem;flex-wrap:wrap}
-.imck button{font-family:inherit;font-size:.91rem;letter-spacing:.08em;text-transform:uppercase;padding:.7rem 1.1rem;cursor:pointer;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff}
+.imck-b{display:flex;gap:.5rem}
+.imck button{font-family:inherit;font-size:.84rem;letter-spacing:.08em;text-transform:uppercase;padding:.5rem 1rem;cursor:pointer;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;white-space:nowrap}
+@media (max-width:600px){.imck{padding-left:16px;padding-right:16px}.imck-b{width:100%}.imck button{flex:1 1 0;padding:.5rem .4rem}}
 .imck button.acc{background:#C9A84C;border-color:#C9A84C;color:#0D0D0D}`;
   let banner = null;
   function showBanner() {
     if (banner) { banner.style.display = 'flex'; return; }
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     banner = document.createElement('div'); banner.className = 'imck'; banner.setAttribute('role', 'dialog'); banner.setAttribute('aria-label', 'Cookie-uri');
-    banner.innerHTML = '<p>Folosim cookie-uri strict necesare pentru funcționarea site-ului și, doar cu acordul tău, cookie-uri de analiză (Google Analytics). '
-      + '<a href="' + base + 'confidentialitate.html#cookies">Politica de cookie-uri</a>.</p>'
+    banner.innerHTML = '<p>Folosim Google Analytics doar cu acordul tău. '   // compact (11.12.2026): o linie de text + două butoane; detaliile sunt în politică
+      + '<a href="' + base + 'confidentialitate.html#cookies">Detalii</a></p>'
       + '<div class="imck-b"><button type="button" data-v="essential">Refuz opționalele</button><button type="button" class="acc" data-v="all">Accept toate</button></div>';
     banner.addEventListener('click', ev => { const b = ev.target.closest('button[data-v]'); if (b) set(b.dataset.v); });
     document.body.appendChild(banner);
