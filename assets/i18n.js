@@ -171,6 +171,14 @@ window.T_SHARED = {
     'Vile · S1': 'Villas · S1', 'Vile · Ilfov': 'Villas · Ilfov', 'Ilfov Nord': 'North Ilfov',
     /* liste, carduri, filtre */
     'De vânzare': 'For sale', 'De închiriat': 'For rent', 'Preț la cerere': 'Price on request', '/ lună': '/ month',
+    /* tranzacții încheiate (16.12.2026) */
+    'Vândut': 'Sold', 'Închiriat': 'Rented', 'Vândute recent': 'Recently sold', 'Închiriate recent': 'Recently rented',
+    'Proprietăți vândute de IMONDO în ultimele 24 de luni.': 'Properties sold by IMONDO in the last 24 months.',
+    'Proprietăți închiriate de IMONDO în ultimele 24 de luni.': 'Properties rented by IMONDO in the last 24 months.',
+    'Cauți ceva similar?': 'Looking for something similar?',
+    'Această proprietate a fost vândută prin IMONDO. Spune-ne ce cauți și îți propunem variante potrivite, inclusiv din portofoliul off-market.': 'This property was sold through IMONDO. Tell us what you are looking for and we will suggest suitable options, including off-market ones.',
+    'Această proprietate a fost închiriată prin IMONDO. Spune-ne ce cauți și îți propunem variante potrivite, inclusiv din portofoliul off-market.': 'This property was rented through IMONDO. Tell us what you are looking for and we will suggest suitable options, including off-market ones.',
+    'Vezi proprietățile disponibile →': 'See available properties →',
     'Nu am putut încărca proprietățile. Verifică conexiunea și reîncarcă pagina.': 'We could not load the properties. Check your connection and reload the page.',
     'Nu am putut încărca proprietățile. Reîncarcă pagina.': 'We could not load the properties. Please reload the page.',
     'Se încarcă proprietățile...': 'Loading properties...',
@@ -421,9 +429,29 @@ window.T_SHARED = {
   var FALLBACK = 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=700&q=85';
   function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function inchiriere(p) { var n = String((p && (p.tip_tranzactie || p.tipTranzactie)) || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); return n.indexOf('inchir') === 0; }
+  function fara(v) { return String(v == null ? '' : v).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); }
+  var LUNI_RECENT = 24;
   window.IMONDO_card = {
+    /* TRANZACȚII ÎNCHEIATE (16.12.2026) — status „Vândut” / „Închiriat” din CRM → 'vandut' | 'inchiriat' | '' */
+    stare: function (p) { var s = fara(p && p.status); return (s === 'vandut' || s === 'sold') ? 'vandut' : (s === 'inchiriat' || s === 'rented') ? 'inchiriat' : ''; },
+    /* „Nu afișa public după închidere” bifat în CRM → pe site ca o proprietate retrasă (nici secțiuni, nici pagină) */
+    ascunsa: function (p) { return !!window.IMONDO_card.stare(p) && p.ascuns_dupa_inchidere === true; },
+    /* se poate deschide pagina: activă, sau închisă și neascunsă (pagina nu are limită de timp) */
+    publica: function (p) { var s = fara(p && p.status); return s === 'activ' || s === 'active' || (!!window.IMONDO_card.stare(p) && !window.IMONDO_card.ascunsa(p)); },
+    /* intră în secțiunile „Vândute / Închiriate recent” și „Tranzacții recente”: închisă, neascunsă, data_inchidere în ultimele 24 de luni.
+       Fără dată (închise înainte de 16.12.2026, necompletate în CRM) → nu intră. */
+    recenta: function (p, acum) {
+      var C = window.IMONDO_card; if (!C.stare(p) || C.ascunsa(p)) return false;
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(p.data_inchidere || '')); if (!m) return false;
+      var d = new Date(+m[1], +m[2] - 1, +m[3]), a = acum ? new Date(acum) : new Date(), lim = new Date(a.getFullYear(), a.getMonth() - LUNI_RECENT, a.getDate());
+      return d >= lim && d <= new Date(a.getTime() + 864e5);
+    },
+    /* cele mai recente primele */
+    dupaInchidere: function (a, b) { return String(b.data_inchidere || '').localeCompare(String(a.data_inchidere || '')); },
+    etichetaInchisa: function (p) { var s = window.IMONDO_card.stare(p); return s ? I.tr(s === 'vandut' ? 'Vândut' : 'Închiriat') : ''; },
     /* „300.000 € + TVA / lună” sau „Preț la cerere” (HTML: <small> pentru „/ lună”) */
     pret: function (p) {
+      if (window.IMONDO_card.stare(p)) return '<span class="pprice-inchis">' + window.IMONDO_card.etichetaInchisa(p) + '</span>';   // închisă: eticheta, niciodată prețul
       var pret = nr(p.pret || p.pret_nou);
       if (!pret || p.pret_la_cerere === true) return I.tr('Preț la cerere');
       return new Intl.NumberFormat(I.limba() === 'en' ? 'en-GB' : 'de-DE').format(pret) + ' €' + (p.pret_plus_tva ? (I.limba() === 'en' ? ' + VAT' : ' + TVA') : '') + (inchiriere(p) ? ' <small>' + I.tr('/ lună') + '</small>' : '');
@@ -434,7 +462,7 @@ window.T_SHARED = {
       var c = p.camere || p.nrCamere || '', tip = I.tr(p.tipologie || p.tipProprietate || 'Proprietate');
       return tip + (c ? ' ' + I.cu(c, 'camere') : '') + (p.zona ? ', ' + p.zona : '');
     },
-    eticheta: function (p) { return I.tr(inchiriere(p) ? 'De închiriat' : 'De vânzare'); },
+    eticheta: function (p) { return window.IMONDO_card.etichetaInchisa(p) || I.tr(inchiriere(p) ? 'De închiriat' : 'De vânzare'); },
     /* CARDUL ÎNTREG (24.10.2026) — același HTML pe prima pagină, vânzări, închirieri, zone și „similare”.
        o.base: prefixul linkului ('../' pe zone) · o.fav: inimioara (prima pagină) · o.index: animația de intrare */
     html: function (p, o) {
@@ -444,9 +472,10 @@ window.T_SHARED = {
       var img = all.filter(function (u) { return !sc[u]; })[0] || all[0] || FALLBACK;   // copertă: prima fotografie care nu e schiță
       var url = (o.base || '') + 'proprietate.html?id=' + encodeURIComponent(p.id || '');
       var anim = o.index != null ? ' style="opacity:0;animation:fadeInUp .5s ease ' + (o.index * 0.08) + 's forwards;display:block"' : '';
-      return '<a class="pcard" href="' + url + '" data-type="' + (rent ? 'inchiriere' : 'vanzare') + '"' + anim + '>'
+      var inch = C.stare(p);
+      return '<a class="pcard' + (inch ? ' pcard-inchis' : '') + '" href="' + url + '" data-type="' + (rent ? 'inchiriere' : 'vanzare') + '"' + (inch ? ' data-inchisa="' + inch + '"' : '') + anim + '>'
         + '<div class="pi"><img src="' + esc(img) + '" alt="' + esc(titlu) + '" loading="lazy" onerror="this.src=\'' + FALLBACK + '\'">'
-        + '<span class="ptag ' + (rent ? 'ptag-i' : 'ptag-v') + '">' + C.eticheta(p) + '</span>'
+        + '<span class="ptag ' + (inch ? 'ptag-x' : rent ? 'ptag-i' : 'ptag-v') + '">' + C.eticheta(p) + '</span>'
         + (o.fav ? '<div class="pfav" onclick="event.preventDefault();event.stopPropagation()">♡</div>' : '')
         + (p.id ? '<span class="pref">' + esc(p.id) + '</span>' : '') + '</div>'
         + '<div class="pbody"><div class="pprice">' + C.pret(p) + '</div><div class="ptitle" data-fara-traducere>' + esc(titlu) + '</div>'

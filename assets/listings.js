@@ -47,6 +47,7 @@ const norm = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(
 
 let PAGE_TYPE = 'vanzare';
 let pool = [];
+let inchise = [];   // „Vândute recent” (vânzări) / „Închiriate recent” (închirieri): în afara filtrelor, sub rezultate
 let f = { tip:'', zone:new Set(), camere:new Set(), supraf_min:'', supraf_max:'', etaj_min:'', etaj_max:'', buget:'', fac:new Set() };
 
 /* ── card: assets/i18n.js → IMONDO_card.html (același pe prima pagină, liste, zone, similare) ── */
@@ -81,7 +82,14 @@ function applyFilters(){
   renderResults(out);
 }
 
+function renderInchise(){
+  const box = $('listInchise'); if(!box) return;
+  box.style.display = inchise.length ? '' : 'none';
+  $('listInchiseGrid').innerHTML = inchise.map(card).join('');
+}
+
 function renderResults(list){
+  renderInchise();
   $('listGrid').innerHTML = list.length
     ? `<div class="pgrid">${list.map(card).join('')}</div>`
     : `<div class="list-empty"><div class="ico">🔍</div><h3 data-t="empty_h">${L().empty_h}</h3><p data-t="empty_p">${L().empty_p}</p><button class="btn btn-gd" onclick="IMONDO_resetFilters()" data-t="empty_cta">${L().empty_cta}</button></div>`;
@@ -209,14 +217,18 @@ window.initListings = async function(opts){
     const appId = 'imondo-list';
     const fbApp = getApps().find(a=>a.name===appId) || initializeApp(FIREBASE_CONFIG, appId);
     const db = getFirestore(fbApp);
-    const all = [];
+    const all = [], C0 = C(), stareCautata = PAGE_TYPE === 'inchiriere' ? 'inchiriat' : 'vandut';
+    inchise = [];
     const snap = await (await import('/assets/data.js')).incarcaProprietari(db);
     snap.forEach(doc=>{
       (doc.data().proprietati||[]).forEach(p=>{
         const st=(p.status||'').toLowerCase();
         if(st==='activ'||st==='active') all.push({...p,_ownerId:doc.id});
+        // închise: secțiunea proprie, după status (Vândut → vânzări, Închiriat → închirieri); 24 de luni; fără cele ascunse
+        else if(C0.stare(p) === stareCautata && C0.recenta(p)) inchise.push({...p,_ownerId:doc.id});
       });
     });
+    inchise.sort(C0.dupaInchidere);
     // strict și simetric: fiecare pagină DOAR tipul ei; fără tip valid → nicăieri (de completat în CRM)
     pool = all.filter(p => tipTranz(p) === PAGE_TYPE);
     const faraTip = all.filter(p => !tipTranz(p));
