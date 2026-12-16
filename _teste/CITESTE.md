@@ -16,5 +16,6 @@ Au nevoie de Node 18+ și Playwright (`npm i -g playwright`). Firebase e simulat
 | site-harta | pin exact / cerc pe zonă |
 | site-limba | RO / EN, singularul, întrebarea fără vizionare, calculatorul |
 | site-consimtamant | cookie-uri doar după acord, bifa de acord pe formulare |
+| site-politica | politica ↔ codul: cookie-uri, localStorage, IndexedDB declarate = cele scrise efectiv; linkurile externe din subsol răspund (cere internet; fără: `IMONDO_FARA_RETEA=1` → NEVERIFICAT) |
 
 O corecție nouă vine cu testul ei, care trebuie să pice pe codul vechi.

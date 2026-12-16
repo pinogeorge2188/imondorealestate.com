@@ -149,7 +149,6 @@ window.T_SHARED = {
     'București': 'Bucharest',
     'IMONDO REAL ESTATE S.R.L. · CUI RO 44477606 · București, Sector 1, România · Toate drepturile rezervate': 'IMONDO REAL ESTATE S.R.L. · CUI RO 44477606 · Bucharest, Sector 1, Romania · All rights reserved',
     'ANPC — SAL': 'ANPC — ADR', 'Soluționarea Alternativă a Litigiilor': 'Alternative Dispute Resolution',
-    'SOL — Soluționare Online Litigii': 'ODR — Online Dispute Resolution', 'SOL': 'ODR',
     'Treci la tema de noapte': 'Switch to dark theme', 'Treci la tema de zi': 'Switch to light theme',
     'Temă de noapte': 'Dark theme', 'Temă de zi': 'Light theme',
     'Cookie-uri': 'Cookies',
