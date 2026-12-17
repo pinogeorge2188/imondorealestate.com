@@ -85,3 +85,9 @@ html[data-theme="dark"] :is(img,picture,video,.leaflet-container,.leaflet-tile){
 
 /* la tipar: întotdeauna pagina de zi */
 @media print{html[data-theme="dark"]{color-scheme:light}}
+/* butonul din antet: doar pe telefon, unde banda de sus e ascunsă (17.12.2026) */
+.tema-nav{display:none}
+@media(max-width:768px){
+  .tema-nav{display:inline-flex;width:34px;height:34px;margin-left:auto;margin-right:.9rem;border-color:var(--border,rgba(20,18,16,.15));color:var(--ink,#141210)}
+  .tema-nav svg{width:16px;height:16px}
+}
