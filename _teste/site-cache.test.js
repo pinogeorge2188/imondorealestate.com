@@ -178,7 +178,8 @@ function scenario(o) {
     const z = await pageText('/zone/floreasca.html', scenario(), 'Proprietate 1');
     assert.ok(/Proprietate 1/.test(z.text) && z.reads.join() === 'site_cache:3', z.reads.join()); assert.deepStrictEqual(z.errors, []);
     const f = await pageText('/fisa-client.html?id=pp_1', scenario(), 'Proprietate 1');
-    assert.ok(/Proprietate 1/.test(f.text) && f.reads.join() === 'site_cache:3', f.reads.join()); assert.deepStrictEqual(f.errors, []);
+    // pasul A (17.12.2026): fișa încearcă întâi fise/pp_1 (aici lipsește) și abia apoi rezerva = lista
+    assert.ok(/Proprietate 1/.test(f.text) && f.reads.join() === 'doc:fise/pp_1,site_cache:3', f.reads.join()); assert.deepStrictEqual(f.errors, []);
   });
   t('fișa client fără poze, cu imaginea de rezervă indisponibilă: o singură cerere, pagina se încarcă (fără buclă onerror)', async () => {
     let n = 0; const page = await browser.newPage();
