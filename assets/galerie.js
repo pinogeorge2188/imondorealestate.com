@@ -43,7 +43,7 @@
     s.src = cur ? cur.replace(/galerie\.js(\?.*)?$/, 'lightbox.js') : 'assets/lightbox.js'; document.head.appendChild(s);
   }
   var tx = function (ro, en) { return window.IMONDO_i18n && IMONDO_i18n.limba() === 'en' ? en : ro; };
-  var esc = function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var esc = function (v) { return window.IMONDO_esc(v); };   // assets/siguranta.js — singura escapare a site-ului
 
   function mozaic(el, o) {
     if (!el) return;

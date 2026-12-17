@@ -16,6 +16,8 @@ const FIREBASE_CONFIG = window.IMONDO_FIREBASE_CONFIG || {
 };
 const FALLBACK_IMG = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=85';
 const $ = id => document.getElementById(id);
+const esc = v => window.IMONDO_esc(v);   // assets/siguranta.js — singura escapare a site-ului
+const safeUrl = u => window.IMONDO_url(u);   // doar https: pentru linkurile / pozele din CRM
 
 function fmtEur(v){ return new Intl.NumberFormat('de-DE').format(v) + ' €'; }
 function fmtFrom(p){
@@ -42,16 +44,17 @@ async function loadActiveProjects(){
 }
 
 function projectCard(p){
-  const img = (p.poze||[]).filter(u => u && (p.poze_schite||[]).indexOf(u) < 0)[0] || (p.poze||[])[0] || FALLBACK_IMG;   // copertă: prima fotografie care nu e schiță
+  const poze = (p.poze||[]).filter(u => safeUrl(u));
+  const img = poze.filter(u => (p.poze_schite||[]).indexOf(u) < 0)[0] || poze[0] || FALLBACK_IMG;   // copertă: prima fotografie care nu e schiță
   const meta = [p.dezvoltator, p.zona, p.stadiu].filter(Boolean).join(' · ');
-  return `<a class="projcard" href="${projUrl(p)}">
-    <div class="projcard-img"><img src="${img}" alt="${p.nume_ansamblu||'Proiect rezidențial'}" loading="lazy" onerror="this.src='${FALLBACK_IMG}'">
-      ${p.stadiu?`<span class="projcard-stage">${p.stadiu}</span>`:''}</div>
+  return `<a class="projcard" href="${esc(projUrl(p))}">
+    <div class="projcard-img"><img src="${esc(img)}" alt="${esc(p.nume_ansamblu||'Proiect rezidențial')}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">
+      ${p.stadiu?`<span class="projcard-stage">${esc(p.stadiu)}</span>`:''}</div>
     <div class="projcard-body">
-      <h3>${p.nume_ansamblu||'Proiect rezidențial'}</h3>
-      ${meta?`<div class="projcard-meta">${meta}</div>`:''}
-      ${p.descriere_scurta?`<p class="projcard-desc">${p.descriere_scurta}</p>`:''}
-      <div class="projcard-foot"><span class="projcard-from">${fmtFrom(p)}</span><span class="projcard-cta">Detalii →</span></div>
+      <h3>${esc(p.nume_ansamblu||'Proiect rezidențial')}</h3>
+      ${meta?`<div class="projcard-meta">${esc(meta)}</div>`:''}
+      ${p.descriere_scurta?`<p class="projcard-desc">${esc(p.descriere_scurta)}</p>`:''}
+      <div class="projcard-foot"><span class="projcard-from">${esc(fmtFrom(p))}</span><span class="projcard-cta">Detalii →</span></div>
     </div>
   </a>`;
 }
@@ -117,7 +120,7 @@ function renderProjectDetail(p){
 
   $('pjName').textContent = nume;
   $('pjMeta').textContent = [p.dezvoltator, zona].filter(Boolean).join(' · ');
-  $('pjFrom').innerHTML = fmtFrom(p);
+  $('pjFrom').textContent = fmtFrom(p);
 
   /* specs */
   const parcare = parseInt(p.pret_parcare||0,10);
@@ -128,18 +131,20 @@ function renderProjectDetail(p){
     {v:p.termen_finalizare, l:'Finalizare'},
     {v: parcare ? (fmtEur(parcare) + (p.pret_parcare_plus_tva ? ' + TVA' : '')) : '', l:'Loc de parcare'}
   ].filter(s=>s.v);
-  $('pjSpecs').innerHTML = specs.map(s=>`<div class="pd-spec"><span class="pd-spec-val" style="font-size:1.05rem">${s.v}</span><span class="pd-spec-lab">${s.l}</span></div>`).join('');
+  $('pjSpecs').innerHTML = specs.map(s=>`<div class="pd-spec"><span class="pd-spec-val" style="font-size:1.05rem">${esc(s.v)}</span><span class="pd-spec-lab">${esc(s.l)}</span></div>`).join('');
 
   $('pjDesc').textContent = p.descriere || p.descriere_scurta || ('Ansamblu rezidențial în ' + zona + '. Contactați-ne pentru detalii complete.');
 
   /* facilități */
   const fac=(p.facilitati||[]).filter(Boolean);
-  if(fac.length){ $('pjFacSec').style.display=''; $('pjFac').innerHTML = fac.map(f=>`<span class="pd-fac">✓ ${f}</span>`).join(''); }
+  if(fac.length){ $('pjFacSec').style.display=''; $('pjFac').innerHTML = fac.map(f=>`<span class="pd-fac">✓ ${esc(f)}</span>`).join(''); }
 
   /* resurse: broșură + tur virtual */
   let res='';
-  if(p.brosura_pdf) res += `<a href="${p.brosura_pdf}" target="_blank" rel="noopener" class="btn btn-ol">📄 Broșură PDF</a>`;
-  if(p.tur_virtual) res += `<a href="${p.tur_virtual}" target="_blank" rel="noopener" class="btn btn-ol">🎥 Tur virtual</a>`;
+  // javascript: / data: / http: dintr-un câmp liber → linkul nu apare
+  const brosura = safeUrl(p.brosura_pdf), tur = safeUrl(p.tur_virtual);
+  if(brosura) res += `<a href="${esc(brosura)}" target="_blank" rel="noopener noreferrer" class="btn btn-ol">📄 Broșură PDF</a>`;
+  if(tur) res += `<a href="${esc(tur)}" target="_blank" rel="noopener noreferrer" class="btn btn-ol">🎥 Tur virtual</a>`;
   if(res){ $('pjResSec').style.display=''; $('pjRes').innerHTML=res; }
 
   /* hartă — cerc de aproximare din coordonate manuale (CRM) */
