@@ -419,7 +419,7 @@ window.T_SHARED = {
   var I = window.IMONDO_i18n;
   function nr(v) { var x = parseFloat(String(v == null ? '' : v).replace(/\s/g, '').replace(',', '.')); return isFinite(x) ? x : 0; }
   var FALLBACK = 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=700&q=85';
-  function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function esc(v) { return window.IMONDO_esc(v); }   // assets/siguranta.js — singura escapare a site-ului
   function inchiriere(p) { var n = String((p && (p.tip_tranzactie || p.tipTranzactie)) || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); return n.indexOf('inchir') === 0; }
   window.IMONDO_card = {
     /* „300.000 € + TVA / lună” sau „Preț la cerere” (HTML: <small> pentru „/ lună”) */
