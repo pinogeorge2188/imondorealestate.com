@@ -32,12 +32,22 @@ function fillChips(id, secId, arr){
   el.innerHTML = arr.map(function(f){ return '<span class="chip">'+esc(f)+'</span>'; }).join(''); showSec(secId);
 }
 
+/* SURSA (pasul A, 17.12.2026): întâi fise/{id} — un singur document, scris de CRM odată cu proprietarul, doar din lista albă
+   de câmpuri publice (citire publică doar după id; colecția nu se poate lista). Dacă fișa nu există încă (sau citirea ei
+   eșuează) → REZERVA de până acum: lista publică (site_cache / proprietari). Rezerva rămâne până când Panoul din CRM
+   confirmă „toate fișele există”; abia apoi se poate scoate (pasul B). window.__fisaSursa spune ce s-a folosit. */
 async function loadPropertyById(id){
   const { initializeApp, getApps } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js');
-  const { getFirestore, collection, getDocs } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
+  const { getFirestore, doc, getDoc } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
   const appId='imondo-fisa';
   const app=getApps().find(a=>a.name===appId)||initializeApp(FIREBASE_CONFIG,appId);
   const db=getFirestore(app);
+  try{
+    const s=await getDoc(doc(db,'fise',String(id)));
+    const f=s.exists()?s.data():null;
+    if(f && f.p && String(f.p.id)===String(id)){ window.__fisaSursa='fise'; return { p:f.p, agent:(f.agent_nume||''), agentUid:(f.agent_uid||'') }; }
+  }catch(e){ console.warn('IMONDO fișă: fise/'+id+' nu s-a putut citi, folosesc rezerva —', e.message); }
+  window.__fisaSursa='rezerva';
   const snap=await (await import('/assets/data.js')).incarcaProprietari(db);
   let found=null;
   snap.forEach(function(doc){

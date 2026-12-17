@@ -12,6 +12,7 @@ Au nevoie de Node 18+ și Playwright (`npm i -g playwright`). Firebase e simulat
 | site-vizualizator | ecranul complet: săgeți, taste, glisare, contor, pe zi și pe noapte, desktop / tabletă / telefon |
 | site-galerie | mozaicul de pe pagina proprietății și schițele |
 | site-cache | lista din cache și citirile Firestore |
+| site-fise | fișele citesc întâi fise/{id} (un document), rezerva = lista publică cât timp fișa lipsește |
 | site-adresa | adresa exactă nu apare nicăieri public |
 | site-harta | pin exact / cerc pe zonă |
 | site-limba | RO / EN, singularul, întrebarea fără vizionare, calculatorul |
