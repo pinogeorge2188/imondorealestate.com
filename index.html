@@ -554,6 +554,42 @@ footer{background:var(--ink);padding:5rem 4% 0}
 
 @media(max-width:1024px){.help-grid{grid-template-columns:1fr 1fr}.proc-grid{grid-template-columns:1fr 1fr}.sold-grid{grid-template-columns:1fr}}
 @media(max-width:768px){#help,#process,#sold,#faq{padding-top:80px;padding-bottom:80px}.help-grid{grid-template-columns:1fr}.proc-grid{grid-template-columns:1fr}}
+
+/* ── ANTET PE LAPTOP ȘI TELEFON (17.12.2026) ──────────────────────────────────────────────
+   Aranjarea completă (meniu + telefon + „Consultanță gratuită”) are nevoie de ~1370 px de conținut.
+   Înainte se aplica de la 1025 px în sus → între 1025 și ~1440 (laptopul de 1366 cu bara de derulare are ~1350)
+   meniul, telefonul și butonul se înghesuiau, iar textele treceau pe două rânduri.
+   ≥ 1440: neschimbat.  1280–1439: aceeași aranjare, spațiere mai strânsă.  ≤ 1279: meniul compact (☰).
+   ≤ 768 (telefon): fără banda de sus (telefonul și emailul sunt în bara fixă de jos); butonul zi / noapte trece în antet. */
+.nav-links a,.nav-r .btn,a[href^="tel:"]{white-space:nowrap}
+@media(max-width:1439px){
+  .nav-links{gap:1.5rem}
+  .nav-links a{letter-spacing:.07em}
+  .nav-r{gap:.5rem}
+  .nav-r .btn{padding:.6rem 1rem}
+  .nav-r .nav-tel{padding:.6rem .9rem}
+}
+@media(max-width:1279px){.nav-links,.nav-r{display:none}.hbg{display:flex}}
+@media(max-width:768px){
+  .lang-bar{display:none}
+  .wa{display:none}   /* WhatsApp e deja în bara fixă de jos */
+}
+.nav-tel{padding:.6rem 1.1rem;font-size:.98rem}
+.mob-nav{overflow-y:auto}
+
+/* ── HERO PE TELEFON (17.12.2026): titlul se vede întreg la încărcare, nimic mai lat decât ecranul ── */
+.hero-actions .btn-olw{background:rgba(13,13,13,.5);color:#fff;border-color:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.hero-actions .btn-olw:hover{background:rgba(13,13,13,.65);color:#fff;border-color:rgba(255,255,255,.7)}
+@media(max-width:768px){
+  #hero{height:auto;min-height:0;align-items:flex-start;padding-top:0;padding-bottom:0}
+  .hero-content{padding:2rem 5% 3rem}
+  .hero-h{font-size:clamp(2.2rem,10vw,2.8rem)}
+  .hero-eyebrow{letter-spacing:.2em}
+  .hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem 1.5rem}
+  .hero-ref,.hero-dots,.scroll-hint{display:none}
+  .zone-tabs,.cta-btns{flex-wrap:wrap}
+  #cta{overflow:hidden}
+}
 </style>
 <script src="assets/contact.js"></script>
 <script src="assets/siguranta.js"></script>
@@ -603,7 +639,7 @@ footer{background:var(--ink);padding:5rem 4% 0}
       <li><a href="contact.html" data-t="nav_contact">Contact</a></li>
     </ul>
     <div class="nav-r">
-      <a href="tel:+40752942828" class="btn btn-ol" style="padding:.6rem 1.1rem;font-size:.98rem">+40 752 942 828</a>
+      <a href="tel:+40752942828" class="btn btn-ol nav-tel">+40 752 942 828</a>
       <a href="contact.html" class="btn btn-dk" data-t="nav_cta">Consultanță gratuită</a>
     </div>
     <button class="hbg" onclick="toggleMob()"><span></span><span></span><span></span></button>
@@ -1182,7 +1218,8 @@ function setLang(lang,btn){
 
 /* NAV */
 window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('s',scrollY>40));
-function toggleMob(){document.getElementById('mobNav').classList.toggle('open')}
+/* meniul compact se deschide exact sub antet (deasupra e banda de sus până la derulare) */
+function toggleMob(){const m=document.getElementById('mobNav'),b=document.getElementById('nav').getBoundingClientRect().bottom;m.style.top=Math.max(0,Math.round(b))+'px';m.style.maxHeight='calc(100vh - '+Math.max(0,Math.round(b))+'px)';m.classList.toggle('open')}
 document.addEventListener('click',e=>{const m=document.getElementById('mobNav');if(m.classList.contains('open')&&!m.contains(e.target)&&!document.getElementById('nav').contains(e.target))m.classList.remove('open')});
 
 /* HERO SLIDESHOW */
