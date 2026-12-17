@@ -556,6 +556,7 @@ footer{background:var(--ink);padding:5rem 4% 0}
 @media(max-width:768px){#help,#process,#sold,#faq{padding-top:80px;padding-bottom:80px}.help-grid{grid-template-columns:1fr}.proc-grid{grid-template-columns:1fr}}
 </style>
 <script src="assets/contact.js"></script>
+<script src="assets/siguranta.js"></script>
 <script src="assets/i18n.js"></script>
 </head>
 <body>
@@ -1441,9 +1442,10 @@ async function loadSoldFromFirebase() {
       const denumire = p.denumire || p.titlu || (p.tipologie || 'Proprietate');
       const zona = p.zona || '';
       const stamp = (T[curLang] && T[curLang].sold_stamp) || 'Vândut';
+      const esc = window.IMONDO_esc;   // assets/siguranta.js
       return `<div class="sold-card" style="opacity:0;animation:fadeInUp .5s ease ${i*0.08}s forwards">
-        <div class="sold-img"><img src="${img}" alt="${denumire}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=700&q=85'"><span class="sold-stamp">${stamp}</span></div>
-        <div class="sold-body"><h4 data-fara-traducere>${denumire}</h4>${zona?`<div class="sold-loc">📍 ${zona}</div>`:''}</div>
+        <div class="sold-img"><img src="${esc(window.IMONDO_url(img) || 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=700&q=85')}" alt="${esc(denumire)}" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=700&q=85'"><span class="sold-stamp">${esc(stamp)}</span></div>
+        <div class="sold-body"><h4 data-fara-traducere>${esc(denumire)}</h4>${zona?`<div class="sold-loc">📍 ${esc(zona)}</div>`:''}</div>
       </div>`;
     }).join('');
     document.getElementById('sold').style.display = ''; // dezvăluie secțiunea

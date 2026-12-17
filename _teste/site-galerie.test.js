@@ -37,7 +37,8 @@ const FAKE_APP = `export function initializeApp(c, n) { return { name: n }; } ex
     res.end(fs.readFileSync(f));
   });
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
-  const BASE = 'http://127.0.0.1:' + srv.address().port, I = n => BASE + '/__img/' + n;
+  // pozele: pe https (ca în producție — Cloudinary); site-ul acceptă doar https: în src (assets/siguranta.js, 17.12.2026)
+  const BASE = 'http://127.0.0.1:' + srv.address().port, IMG = 'https://img.test/__img/', I = n => IMG + n;
   const prop = { o1: { agent_nume: 'Pino', proprietati: [
     { id: 'pp_7ymntey2', denumire: 'STUDIO cu gradina 34mp | PIPERA', status: 'Activ', tip_tranzactie: 'Vânzare', tipologie: 'Apartament', zona: 'Pipera', pret: 90000,
       poze: [I('schita.svg'), I('vertical.svg'), I('patrat.svg'), I('orizontal.svg')], poze_schite: [I('schita.svg')] },
@@ -51,6 +52,7 @@ const FAKE_APP = `export function initializeApp(c, n) { return { name: n }; } ex
       const u = route.request().url();
       if (u.indexOf('firebase-firestore.js') >= 0) return route.fulfill({ status: 200, contentType: 'application/javascript', body: FAKE_FS });
       if (u.indexOf('firebase-app.js') >= 0) return route.fulfill({ status: 200, contentType: 'application/javascript', body: FAKE_APP });
+      if (u.indexOf(IMG) === 0) return route.fulfill({ status: 200, contentType: 'image/svg+xml', body: IMGS[u.slice(IMG.length).split('?')[0]] || '' });
       if (u.indexOf(BASE) === 0) return route.continue();
       return route.abort();
     });
