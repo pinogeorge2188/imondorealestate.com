@@ -107,6 +107,12 @@
 .pv-intreb:hover,.pv-intreb:focus-visible{color:var(--k);border-bottom-color:var(--g);outline:none}
 .pd-ag-nota{font-size:.875rem;line-height:1.5;color:var(--k3);margin:.2rem 0 .3rem}
 .pv-panel .ref{margin-top:1rem;font-size:.8125rem;color:var(--k4)}
+/* tranzacție încheiată (16.12.2026): eticheta în locul prețului + „Cauți ceva similar?” */
+.pv-inchis-et{display:inline-block;font-family:'Poppins',sans-serif;font-size:.9375rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--k);border:1px solid var(--g);padding:.45rem .9rem}
+.pv-mprice .pv-inchis-et{font-size:.8125rem;padding:.3rem .7rem}
+.pv-sim{background:var(--c);border:1px solid rgba(201,168,76,.35);padding:1.1rem 1.2rem;margin:0 0 1.2rem}
+.pv-sim-h{font-family:'Playfair Display',serif;font-size:1.15rem;margin-bottom:.4rem}
+.pv-sim p{font-size:.875rem;line-height:1.6;color:var(--k3);margin:0 0 .9rem}
 /* similare */
 .pd-similar{background:var(--c, #F9F5EE);padding:80px 4%}
 .pd-similar h2{font-family:'Playfair Display',serif;font-weight:500;font-size:clamp(1.6rem,2.6vw,2.2rem);margin-bottom:2rem;text-align:center}
@@ -178,6 +184,7 @@
     <aside class="pv-panel" id="pvPanel">
       <div class="pv-price" id="pvPrice"></div>
       <div class="pv-ppm" id="pvPpm"></div>
+      <div class="pv-sim" id="pvSim" style="display:none"><div class="pv-sim-h">Cauți ceva similar?</div><p id="pvSimTxt"></p><a class="pv-btn gd" id="pvSimLink" href="vanzari.html">Vezi proprietățile disponibile →</a></div>
       <div class="pv-ag">
         <div class="pd-ag-foto" id="pdAgFoto"><span>IM</span></div>
         <div><div class="pd-ag-nume" id="pdAgNume" data-fara-traducere>IMONDO Real Estate</div><div class="pd-ag-rol" id="pdAgRol">Consultant dedicat</div></div>
@@ -437,6 +444,7 @@ function rataLunara(credit, dobAn, ani){
 window.__pvRata = rataLunara;
 const pct = x => fmtN(x, 2) + '%';
 function renderCalc(p, cr){
+  if (IMONDO_card.stare(p)) return;                         // tranzacție încheiată: fără calculator și fără finanțare
   const pret = num(p.pret);
   if (isRentOf(p) || !pret || p.pret_la_cerere === true) return;
   $('pvFinSec2').style.display = '';                       // finanțare: la vânzare, chiar dacă lipsesc setările calculatorului
@@ -530,7 +538,8 @@ function render(p){
       numberOfRooms: (k === 'a' || k === 'h') && p.camere ? p.camere : undefined,
       floorSize: ariaRef(p, k) ? { '@type': 'QuantitativeValue', value: ariaRef(p, k), unitCode: 'MTK' } : undefined,
       address: { '@type': 'PostalAddress', addressLocality: r.reg === 'Ilfov' ? r.loc : (zona || 'București'), addressRegion: r.reg, addressCountry: 'RO' } };
-    if (pretNum && p.pret_la_cerere !== true) ld.offers = { '@type': 'Offer', price: pretNum, priceCurrency: 'EUR', availability: 'https://schema.org/InStock', url: location.href };
+    if (IMONDO_card.stare(p)) ld.offers = { '@type': 'Offer', availability: 'https://schema.org/SoldOut', url: location.href };   // încheiată: indisponibilă, fără preț
+    else if (pretNum && p.pret_la_cerere !== true) ld.offers = { '@type': 'Offer', price: pretNum, priceCurrency: 'EUR', availability: 'https://schema.org/InStock', url: location.href };
     const sc = document.createElement('script'); sc.type = 'application/ld+json'; sc.textContent = JSON.stringify(ld); document.head.appendChild(sc);
   } catch (e) {}
   renderGallery(p);
@@ -539,13 +548,27 @@ function render(p){
   $('pvRef').textContent = 'ID ' + (p.id || '—');
   $('pdRef').textContent = 'Ref. ' + (p.id || '—');
 
-  /* preț + preț pe metru pătrat (calculat) */
+  /* preț + preț pe metru pătrat (calculat); tranzacție încheiată → eticheta „Vândut” / „Închiriat”, niciun preț */
   const pret = num(p.pret || p.pret_nou), arie = ariaRef(p, k), laCerere = p.pret_la_cerere === true || !pret;
-  const luna = tr('/ lună');
-  $('pvPrice').innerHTML = laCerere ? tr('Preț la cerere') : fmtN(pret) + ' €' + (p.pret_plus_tva ? tx(' + TVA', ' + VAT') : '') + (rent ? ' <small>' + luna + '</small>' : '');
-  $('pvPpm').textContent = !laCerere && arie ? fmtN(pret / arie, rent ? 1 : 0) + tx(' €/mp', ' €/sqm') + (rent ? ' ' + luna : '') : '';
+  const luna = tr('/ lună'), inch = IMONDO_card.stare(p);
+  if (inch) {
+    $('pvPrice').innerHTML = '<span class="pv-inchis-et">' + IMONDO_card.etichetaInchisa(p) + '</span>';
+    $('pvPpm').textContent = '';
+  } else {
+    $('pvPrice').innerHTML = laCerere ? tr('Preț la cerere') : fmtN(pret) + ' €' + (p.pret_plus_tva ? tx(' + TVA', ' + VAT') : '') + (rent ? ' <small>' + luna + '</small>' : '');
+    $('pvPpm').textContent = !laCerere && arie ? fmtN(pret / arie, rent ? 1 : 0) + tx(' €/mp', ' €/sqm') + (rent ? ' ' + luna : '') : '';
+  }
+  /* încheiată: fără „Programează o vizionare”; în loc, „Cauți ceva similar?” spre lista potrivită */
+  document.querySelectorAll('.pv-btns [data-cerere="vizionare"]').forEach(b => { b.style.display = inch ? 'none' : ''; });
+  $('pvSim').style.display = inch ? '' : 'none';
+  if (inch) {
+    $('pvSimTxt').textContent = tr(inch === 'vandut'
+      ? 'Această proprietate a fost vândută prin IMONDO. Spune-ne ce cauți și îți propunem variante potrivite, inclusiv din portofoliul off-market.'
+      : 'Această proprietate a fost închiriată prin IMONDO. Spune-ne ce cauți și îți propunem variante potrivite, inclusiv din portofoliul off-market.');
+    $('pvSimLink').href = inch === 'vandut' ? 'vanzari.html' : 'inchirieri.html';
+  }
   // pe telefon panoul ajunge sub conținut: prețul apare și sub titlu
-  $('pvMPrice').innerHTML = $('pvPrice').innerHTML.replace(/<small>[^<]*<\/small>/, rent ? ' <small>' + luna + '</small>' : '') + ($('pvPpm').textContent ? ' <small>' + escH($('pvPpm').textContent) + '</small>' : '');
+  $('pvMPrice').innerHTML = inch ? $('pvPrice').innerHTML : $('pvPrice').innerHTML.replace(/<small>[^<]*<\/small>/, rent ? ' <small>' + luna + '</small>' : '') + ($('pvPpm').textContent ? ' <small>' + escH($('pvPpm').textContent) + '</small>' : '');
 
   /* trei plăci: camere, suprafață utilă, băi (doar cele cu valoare); „1 CAMERĂ”, „1 BAIE” la singular */
   const tiles = [
@@ -630,8 +653,11 @@ async function init(){
     // setările calculatorului vin cu lista (site_cache/index.credit) — nicio citire în plus; lipsă → calculatorul nu apare
     const D = await import('/assets/data.js?v=20261023'), snap = await D.incarcaProprietari(db);   // ?v= : nu amesteca pagina nouă cu un data.js vechi din cache
     window.__pvCredit = snap.credit || null;
-    snap.forEach(doc=>{ (doc.data().proprietati||[]).forEach(p=>{ const st=(p.status||'').toLowerCase(); if(st==='activ'||st==='active') allProps.push({...p,_ownerId:doc.id}); }); });
-    const prop = allProps.find(p => String(p.id) === String(id));
+    // pagina: activă SAU tranzacție încheiată neascunsă (16.12.2026); retrasă / ascunsă după închidere → mesajul de anunț retras.
+    // „similare” rămân doar dintre cele active.
+    let prop = null;
+    snap.forEach(doc=>{ (doc.data().proprietati||[]).forEach(p=>{ const st=(p.status||'').toLowerCase(); if(st==='activ'||st==='active') allProps.push({...p,_ownerId:doc.id});
+      if (!prop && String(p.id) === String(id) && IMONDO_card.publica(p)) prop = {...p,_ownerId:doc.id}; }); });
     if(!prop){ showError('Anunțul căutat nu mai este disponibil sau a fost retras.'); return; }
     snap.forEach(d => { if (d.id === prop._ownerId) prop._agentUid = (d.data() || {}).agent_uid || ''; });
     curId = prop.id;

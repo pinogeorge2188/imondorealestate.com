@@ -84,7 +84,10 @@ function render(p, agent, agentUid){
 
   $('fName').textContent = nume;
   if($('fLoc')) $('fLoc').textContent = p.zona || '';
-  $('fPrice').innerHTML = p.pret ? (Number(p.pret).toLocaleString('ro-RO')+' €'+(p.pret_plus_tva?' + TVA':'')+(isRent?' <small>/ lună</small>':'')) : 'Preț la cerere';
+  // tranzacție încheiată (16.12.2026): eticheta „Vândut” / „Închiriat” în locul prețului (ca pe site)
+  var stF = String(p.status||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  var inchF = stF==='vandut' ? 'Vândut' : stF==='inchiriat' ? 'Închiriat' : '';
+  $('fPrice').innerHTML = inchF ? '<span data-inchisa>'+inchF+'</span>' : p.pret ? (Number(p.pret).toLocaleString('ro-RO')+' €'+(p.pret_plus_tva?' + TVA':'')+(isRent?' <small>/ lună</small>':'')) : 'Preț la cerere';
 
   /* comision cumpărător — DOAR pe fisa-client (containerul există doar acolo) */
   if($('fCommission')){
