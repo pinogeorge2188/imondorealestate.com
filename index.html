@@ -556,6 +556,7 @@ footer{background:var(--ink);padding:5rem 4% 0}
 @media(max-width:768px){#help,#process,#sold,#faq{padding-top:80px;padding-bottom:80px}.help-grid{grid-template-columns:1fr}.proc-grid{grid-template-columns:1fr}}
 </style>
 <script src="assets/contact.js"></script>
+<script src="assets/siguranta.js"></script>
 <script src="assets/i18n.js"></script>
 </head>
 <body>
@@ -1418,7 +1419,7 @@ document.head.appendChild(fStyle);
    ascunse după închidere; cele mai recente primele, maximum 6. Eticheta în locul prețului; cardul duce la pagina proprietății.
    Nicio tranzacție recentă → secțiunea rămâne ascunsă. */
 let soldList = [];
-function escS(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+const escS = v => window.IMONDO_esc(v);   // assets/siguranta.js — singura escapare a site-ului
 function renderSold(){
   const grid = document.getElementById('soldGrid'), C = window.IMONDO_card;
   if (!soldList.length) { document.getElementById('sold').style.display = 'none'; return; }
@@ -1428,7 +1429,7 @@ function renderSold(){
     const denumire = p.denumire || p.titlu || (p.tipologie || 'Proprietate');
     const zona = p.zona || '';
     return `<a class="sold-card" href="proprietate.html?id=${encodeURIComponent(p.id||'')}" data-inchisa="${C.stare(p)}" style="opacity:0;animation:fadeInUp .5s ease ${i*0.08}s forwards">
-        <div class="sold-img"><img src="${escS(img)}" alt="${escS(denumire)}" loading="lazy" onerror="this.src='${FB}'"><span class="sold-stamp">${C.etichetaInchisa(p)}</span></div>
+        <div class="sold-img"><img src="${escS(window.IMONDO_url(img) || FB)}" alt="${escS(denumire)}" loading="lazy" onerror="this.onerror=null;this.src='${FB}'"><span class="sold-stamp">${C.etichetaInchisa(p)}</span></div>
         <div class="sold-body"><h4 data-fara-traducere>${escS(denumire)}</h4>${zona?`<div class="sold-loc" data-fara-traducere>📍 ${escS(zona)}</div>`:''}</div>
       </a>`;
   }).join('');

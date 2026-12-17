@@ -17,5 +17,6 @@ Au nevoie de Node 18+ și Playwright (`npm i -g playwright`). Firebase e simulat
 | site-limba | RO / EN, singularul, întrebarea fără vizionare, calculatorul |
 | site-consimtamant | cookie-uri doar după acord, bifa de acord pe formulare |
 | site-tranzactii | vândute / închiriate: secțiunile de 24 de luni, „Tranzacții recente”, pagina fără preț, bifa de ascundere |
+| site-securitate | " / <script> / javascript: din CRM nu rulează pe vânzări, proiecte, fișe, prima pagină; o singură escapare (assets/siguranta.js) |
 
 O corecție nouă vine cu testul ei, care trebuie să pice pe codul vechi.

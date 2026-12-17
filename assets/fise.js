@@ -17,7 +17,7 @@ const FIREBASE_CONFIG = window.IMONDO_FIREBASE_CONFIG || {
 };
 const FALLBACK_IMG = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1000&q=85';
 const $ = id => document.getElementById(id);
-const esc = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const esc = v => window.IMONDO_esc(v);   // assets/siguranta.js — singura escapare a site-ului (tratează și ghilimelele)
 function hide(id){ var e=$(id); if(e) e.style.display='none'; }
 function has(v){ return v!=null && String(v).trim()!==''; }
 function showSec(secId){ if(secId){ var s=$(secId); if(s) s.style.display=''; } }
@@ -79,7 +79,8 @@ function render(p, agent, agentUid){
   /* galerie */
   // fotografiile întâi, apoi schițele / planurile (marcate „Schiță” în CRM) — nu amestecate
   var fsx = window.IMONDO_fotos ? IMONDO_fotos(p) : { fotos:(p.poze||[]).filter(Boolean), schite:[] };
-  gImgs = fsx.fotos.concat(fsx.schite); gReal = gImgs.length > 0; if(!gImgs.length) gImgs=[FALLBACK_IMG]; gIdx=0; buildGallery();
+  // doar https: (javascript: / data: / adrese relative din CRM nu ajung în src)
+  gImgs = fsx.fotos.concat(fsx.schite).filter(function(u){ return window.IMONDO_url(u); }); gReal = gImgs.length > 0; if(!gImgs.length) gImgs=[FALLBACK_IMG]; gIdx=0; buildGallery();
 
   $('fName').textContent = nume;
   if($('fLoc')) $('fLoc').textContent = p.zona || '';

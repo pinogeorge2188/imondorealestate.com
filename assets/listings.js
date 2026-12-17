@@ -36,6 +36,7 @@ const ADAPTIVE = {
 };
 
 const $ = id => document.getElementById(id);
+const esc = v => window.IMONDO_esc(v);   // assets/siguranta.js — singura escapare a site-ului
 const L = () => (window.T_SHARED && window.T_SHARED[document.documentElement.lang||'ro']) || window.T_SHARED.ro;
 const C = () => window.IMONDO_card, I = () => window.IMONDO_i18n;   // texte de card + traducere (assets/i18n.js)
 /* Tip tranzacție canonic: 'vanzare' | 'inchiriere' | '' (lipsă). Insensibil la diacritice/majuscule
@@ -98,7 +99,7 @@ function renderResults(list){
 
 /* ── construcție panou ── */
 function checkRow(name, val, label, checked){
-  return `<label class="lf-check"${name==='zone'?' data-fara-traducere':''}><input type="checkbox" data-f="${name}" value="${val}"${checked?' checked':''}>${label}</label>`;
+  return `<label class="lf-check"${name==='zone'?' data-fara-traducere':''}><input type="checkbox" data-f="${esc(name)}" value="${esc(val)}"${checked?' checked':''}>${esc(label)}</label>`;
 }
 function buildPanel(){
   const zones = [...new Set(pool.map(p=>p.zona).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ro'));
@@ -107,7 +108,7 @@ function buildPanel(){
 
   $('listFilter').innerHTML = `<div class="lpanel">
     <div class="lp-types">
-      ${types.map(t=>`<button class="lp-type${f.tip===t?' on':''}" data-tip="${t}">${t===''?`<span data-t="filt_all">${L().filt_all}</span>`:I().tr(t)}</button>`).join('')}
+      ${types.map(t=>`<button class="lp-type${f.tip===t?' on':''}" data-tip="${esc(t)}">${t===''?`<span data-t="filt_all">${L().filt_all}</span>`:esc(I().tr(t))}</button>`).join('')}
     </div>
     <div class="lp-groups">
       <div class="lf-group" data-group="zona"><div class="lf-title" data-t="filt_zone">Zonă</div>
@@ -117,13 +118,13 @@ function buildPanel(){
         <div class="lf-checks">${['1','2','3'].map(c=>checkRow('camere',c,c,f.camere.has(c))).join('')}${checkRow('camere','4',L().filt_rooms4,f.camere.has('4'))}</div></div>
 
       <div class="lf-group" data-group="suprafata"><div class="lf-title" data-t="filt_area">Suprafață (mp)</div>
-        <div class="lf-range"><input type="text" inputmode="numeric" data-f="supraf_min" placeholder="${L().filt_min}" value="${f.supraf_min}"><span>–</span><input type="text" inputmode="numeric" data-f="supraf_max" placeholder="${L().filt_max}" value="${f.supraf_max}"></div></div>
+        <div class="lf-range"><input type="text" inputmode="numeric" data-f="supraf_min" placeholder="${L().filt_min}" value="${esc(f.supraf_min)}"><span>–</span><input type="text" inputmode="numeric" data-f="supraf_max" placeholder="${L().filt_max}" value="${esc(f.supraf_max)}"></div></div>
 
       <div class="lf-group" data-group="etaj"><div class="lf-title" data-t="filt_floor">Etaj</div>
-        <div class="lf-range"><input type="text" inputmode="numeric" data-f="etaj_min" placeholder="${L().filt_min}" value="${f.etaj_min}"><span>–</span><input type="text" inputmode="numeric" data-f="etaj_max" placeholder="${L().filt_max}" value="${f.etaj_max}"></div></div>
+        <div class="lf-range"><input type="text" inputmode="numeric" data-f="etaj_min" placeholder="${L().filt_min}" value="${esc(f.etaj_min)}"><span>–</span><input type="text" inputmode="numeric" data-f="etaj_max" placeholder="${L().filt_max}" value="${esc(f.etaj_max)}"></div></div>
 
       <div class="lf-group" data-group="buget"><div class="lf-title" data-t="filt_budget">Buget maxim (€)</div>
-        <div class="lf-range"><input type="text" inputmode="numeric" data-f="buget" placeholder="${L().filt_budget_ph}" value="${f.buget}"></div></div>
+        <div class="lf-range"><input type="text" inputmode="numeric" data-f="buget" placeholder="${L().filt_budget_ph}" value="${esc(f.buget)}"></div></div>
 
       <div class="lf-group" data-group="facilitati"><div class="lf-title" data-t="filt_facilities">Facilități</div>
         <div class="lf-checks">${facs.length?facs.map(x=>checkRow('fac',x,I().tr(x),f.fac.has(x))).join(''):'<span style="font-size:.98rem;color:var(--ink4)">—</span>'}</div></div>
