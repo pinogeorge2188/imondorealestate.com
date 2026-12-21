@@ -2,7 +2,7 @@
 
 Folderul începe cu „_”, așa că GitHub Pages **nu îl publică**: testele stau lângă cod, fără să fie pe site.
 
-**Toate:** `node _teste/toate.js`
+**Toate:** `node _teste/toate.js` — rulează automat în GitHub Actions („Teste site”) la fiecare PR și la fiecare push pe main (`.github/workflows/teste-site.yml`).
 **Unul singur:** `node _teste/site-vizualizator.test.js`
 
 Au nevoie de Node 18+ și Playwright (`npm i -g playwright`). Firebase e simulat, iar fotografiile externe sunt înlocuite cu imagini generate, deci testele nu ating datele reale și nici internetul.

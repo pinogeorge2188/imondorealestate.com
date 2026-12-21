@@ -1,0 +1,33 @@
+# Toată suita de teste a site-ului (_teste/toate.js) la fiecare PR și la fiecare push pe main.
+# Aceleași versiuni ca la rularea locală: Node 22, Playwright 1.63.0 (Chromium).
+# Doar citește codul: nu publică nimic și nu atinge GitHub Pages.
+name: Teste site
+
+on:
+  pull_request: {}
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: teste-site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Playwright + Chromium
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Toate testele (node _teste/toate.js)
+        run: node _teste/toate.js
