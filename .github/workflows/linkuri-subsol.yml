@@ -1,0 +1,55 @@
+# Verificarea lunară a politicii de cookie-uri și a linkurilor externe din subsol, CU internet.
+# Local (fără internet) testul afișează „⚠ NEVERIFICAT”; aici IMONDO_RETEA_OBLIGATORIE=1 face din asta un eșec,
+# deci un link mort din subsol pică testul. La eșec (rularea lunară sau pornită manual) se deschide un issue,
+# ca să ajungă notificarea la proprietarul repo-ului. Nu publică nimic și nu atinge GitHub Pages.
+name: Linkuri subsol (lunar)
+
+on:
+  schedule:
+    - cron: '17 6 1 * *'      # pe 1 ale lunii, 06:17 UTC (08:17 / 09:17 ora României)
+  workflow_dispatch: {}       # pornire manuală: Actions → „Linkuri subsol (lunar)” → Run workflow
+  pull_request:               # rulează și pe PR-urile care schimbă verificarea însăși
+    paths:
+      - '.github/workflows/linkuri-subsol.yml'
+      - '_teste/site-politica.test.js'
+      - '_teste/politica-in-asteptare.json'
+      - '_teste/_comun.js'
+
+permissions:
+  contents: read
+
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Playwright + Chromium
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Politica ↔ codul + linkurile din subsol (cu internet)
+        env:
+          IMONDO_RETEA_OBLIGATORIE: '1'
+        run: node _teste/site-politica.test.js
+
+  anunta:
+    needs: verifica
+    if: failure() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Deschide (sau completează) issue-ul
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RULARE: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITLU='Verificarea lunară a picat: link mort în subsol sau politică ↔ cod'
+          NR=$(gh issue list --state open --search "in:title \"$TITLU\"" --json number --jq '.[0].number')
+          TEXT="Rularea: $RULARE — deschide pasul „Politica ↔ codul + linkurile din subsol” pentru detalii."
+          if [ -n "$NR" ]; then gh issue comment "$NR" --body "$TEXT"; else gh issue create --title "$TITLU" --body "$TEXT"; fi

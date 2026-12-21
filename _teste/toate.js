@@ -10,7 +10,8 @@ for (const f of fis) {
   const atentie = (r.stdout || '').split('\n').reduce((a, l, i, L) => { if (/^\s*⚠/.test(l)) { a.push(l); for (let j = i + 1; j < L.length && /^\s{6}·/.test(L[j]); j++) a.push(L[j]); } return a; }, []);
   console.log((r.status === 0 ? '✓ ' : '✗ ') + f.padEnd(36) + rez + (atentie.length ? '   ⚠' : ''));
   if (atentie.length) console.log(atentie.join('\n'));
-  if (r.status !== 0) { pica.push(f); process.stdout.write((r.stdout || '').split('\n').filter(l => /✗|^\s{6}/.test(l)).join('\n') + '\n' + (r.stderr || '').slice(0, 800)); }
+  // la eșec: tot ce nu e ✓ — titlul eșecului și detaliile (inclusiv diferența + / -)
+  if (r.status !== 0) { pica.push(f); process.stdout.write((r.stdout || '').split('\n').filter(l => l.trim() && !/^\s*✓/.test(l) && !atentie.includes(l)).join('\n') + '\n' + (r.stderr || '').slice(0, 800)); }
 }
 console.log(pica.length ? '\nAU PICAT: ' + pica.join(', ') : '\nToate trec (' + fis.length + ' fișiere).');
 process.exit(pica.length ? 1 : 0);
