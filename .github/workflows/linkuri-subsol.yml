@@ -26,10 +26,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
       - name: Playwright + Chromium
         run: |
-          npm install --no-save --no-audit --no-fund playwright@1.49.1
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
           npx playwright install --with-deps chromium
       - name: Politica ↔ codul + linkurile din subsol (cu internet)
         env:
