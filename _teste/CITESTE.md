@@ -18,6 +18,10 @@ Au nevoie de Node 18+ și Playwright (`npm i -g playwright`). Firebase e simulat
 | site-consimtamant | cookie-uri doar după acord, bifa de acord pe formulare |
 | site-securitate | " / <script> / javascript: din CRM nu rulează pe vânzări, proiecte, fișe, prima pagină; o singură escapare (assets/siguranta.js) |
 | site-antet | antetul la 1280 / 1366 / 1440 (și cu bara de derulare Windows): nimic suprapus, nimic pe două rânduri; pe telefon fără bara de sus, zi / noapte în antet, titlul din hero întreg fără derulare, pagina nu e mai lată decât ecranul, telefonul pe un rând, fără bula WhatsApp peste bara de jos |
-| site-politica | politica ↔ codul: cookie-uri, localStorage, IndexedDB declarate = cele scrise efectiv; linkurile externe din subsol răspund (cere internet; fără: `IMONDO_FARA_RETEA=1` → NEVERIFICAT) |
+| site-politica | politica ↔ codul: cookie-uri, localStorage, IndexedDB declarate = cele scrise efectiv; lipsurile cunoscute stau în `politica-in-asteptare.json` și apar ca ⚠ listă, nu ca eșec; linkurile externe din subsol răspund (fără internet → ⚠ NEVERIFICAT) |
 
 O corecție nouă vine cu testul ei, care trebuie să pice pe codul vechi.
+
+**✗ = ceva e stricat. ⚠ = trece, dar are ceva de văzut.** Un test nu rămâne roșu „știut”: ce așteaptă o decizie (de exemplu avizul juridic pentru politica de cookie-uri) intră într-o listă explicită, afișată la fiecare rulare cu ⚠.
+
+**Politica de cookie-uri, `politica-in-asteptare.json`:** cele 7 nepotriviri cunoscute din 16.12.2026. Testul pică doar dacă apare una **nouă** sau dacă una rezolvată a rămas în listă. Când vine textul juridic, actualizezi `confidentialitate.html` și fereastra de pe `index.html`, apoi scoți din listă rândurile rezolvate.
