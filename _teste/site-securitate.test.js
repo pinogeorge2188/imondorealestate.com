@@ -17,7 +17,7 @@ const PROP = (id, extra) => Object.assign({ id, status: 'activ', tip_tranzactie:
   comision_cumparator: X, etaj: X }, extra || {});
 const DATA = {
   proprietari: {
-    o1: { agent_uid: '', agent_nume: 'Agent ' + X, proprietati: [PROP('pp_1'), PROP('pp_v', { status: 'vândut' })] }
+    o1: { agent_uid: '', agent_nume: 'Agent ' + X, proprietati: [PROP('pp_1'), PROP('pp_v', { status: 'vândut', data_inchidere: '2026-11-01' })] }
   },
   proiecte: {
     a: { status: 'Activ', slug: 'obor', nume_ansamblu: 'Obor ' + X, zona: 'Obor ' + X, dezvoltator: X, stadiu: X, descriere_scurta: X,

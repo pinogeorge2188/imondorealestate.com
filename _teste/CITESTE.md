@@ -16,6 +16,7 @@ Au nevoie de Node 18+ și Playwright (`npm i -g playwright`). Firebase e simulat
 | site-harta | pin exact / cerc pe zonă |
 | site-limba | RO / EN, singularul, întrebarea fără vizionare, calculatorul |
 | site-consimtamant | cookie-uri doar după acord, bifa de acord pe formulare |
+| site-tranzactii | vândute / închiriate: secțiunile de 24 de luni, „Tranzacții recente”, pagina fără preț, bifa de ascundere |
 | site-securitate | " / <script> / javascript: din CRM nu rulează pe vânzări, proiecte, fișe, prima pagină; o singură escapare (assets/siguranta.js) |
 | site-antet | antetul la 1280 / 1366 / 1440 (și cu bara de derulare Windows): nimic suprapus, nimic pe două rânduri; pe telefon fără bara de sus, zi / noapte în antet, titlul din hero întreg fără derulare, pagina nu e mai lată decât ecranul, telefonul pe un rând, fără bula WhatsApp peste bara de jos |
 
