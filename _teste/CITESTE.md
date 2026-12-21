@@ -27,3 +27,5 @@ O corecție nouă vine cu testul ei, care trebuie să pice pe codul vechi.
 **Politica de cookie-uri, `politica-in-asteptare.json`:** cele 7 nepotriviri cunoscute din 16.12.2026. Testul pică doar dacă apare una **nouă** sau dacă una rezolvată a rămas în listă. Când vine textul juridic, actualizezi `confidentialitate.html` și fereastra de pe `index.html`, apoi scoți din listă rândurile rezolvate.
 
 **Verificarea lunară, cu internet:** `.github/workflows/linkuri-subsol.yml` rulează `site-politica` pe 1 ale lunii în GitHub Actions, cu `IMONDO_RETEA_OBLIGATORIE=1`: acolo „NEVERIFICAT” devine eșec, deci un link mort din subsol pică. La eșec se deschide un issue în repo (sau se completează cel deschis). Pornire manuală: Actions → „Linkuri subsol (lunar)” → Run workflow.
+
+**anpc.ro** nu răspunde serverelor din afara României (GitHub rulează în SUA). În Actions apare ca „⚠ DE VERIFICAT MANUAL, DIN ROMÂNIA”, doar la eroare de conexiune; dacă ANPC răspunde cu o eroare (de ex. 404), testul pică.

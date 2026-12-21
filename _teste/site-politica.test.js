@@ -129,22 +129,26 @@ if (META) adauga('_fbp', 'cookie (Meta Pixel)', 'assets/consent.js');
     const OBLIGATORIU = process.env.IMONDO_RETEA_OBLIGATORIE === '1';
     if (process.env.IMONDO_FARA_RETEA === '1') { assert.ok(!OBLIGATORIU, 'IMONDO_FARA_RETEA și IMONDO_RETEA_OBLIGATORIE împreună'); console.log('  ⚠ NEVERIFICAT (IMONDO_FARA_RETEA=1): ' + [...linkuri.keys()].join(', ')); return; }
     const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
-    const rau = []; let raspuns = 0;
+    const rau = [], doarDinRO = []; let raspuns = 0;
     for (const [u, f] of linkuri) {
       let st = 0, err = '';
       for (const metoda of ['HEAD', 'GET']) {
         try { const r = await fetch(u, { method: metoda, redirect: 'follow', headers: { 'user-agent': UA }, signal: AbortSignal.timeout(20000) }); st = r.status; if (st < 400) break; }
         catch (e) { err = (e.cause && e.cause.code) || e.message; }
       }
-      if (!(st && st < 400)) rau.push(u + ' (' + f + ') → ' + (st || err));
       if (st) raspuns++;
+      // anpc.ro nu răspunde serverelor din afara României (GitHub Actions rulează în SUA: ETIMEDOUT la conectare).
+      // Excepție îngustă: DOAR eroare de conexiune spre anpc.ro → ⚠ de verificat manual; un cod HTTP ≥ 400 (ex. 404) pică.
+      if (!st && /^https:\/\/(www\.)?anpc\.ro\//.test(u) && /^(ETIMEDOUT|ECONNRESET|ECONNREFUSED|UND_ERR_CONNECT_TIMEOUT|TimeoutError)$/.test(err)) { doarDinRO.push(u + ' → ' + err); continue; }
+      if (!(st && st < 400)) rau.push(u + ' (' + f + ') → ' + (st || err));
     }
     // niciun link n-a dat măcar un cod HTTP, toate cu eroare de rețea (DNS / conexiune) → nu avem internet: NEVERIFICAT, nu eșec.
     // Dacă măcar unul răspunde, internetul e acolo și orice link mort pică testul.
-    if (!raspuns && rau.length === linkuri.size && rau.every(x => /→ (ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ENETUNREACH|EHOSTUNREACH|ETIMEDOUT|UND_ERR_\w+|TimeoutError|fetch failed|The operation was aborted.*)$/.test(x))) {
+    if (!raspuns && rau.length + doarDinRO.length === linkuri.size && rau.every(x => /→ (ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ENETUNREACH|EHOSTUNREACH|ETIMEDOUT|UND_ERR_\w+|TimeoutError|fetch failed|The operation was aborted.*)$/.test(x))) {
       assert.ok(!OBLIGATORIU, 'IMONDO_RETEA_OBLIGATORIE=1, dar niciun link n-a răspuns (fără internet?): ' + rau.join('; '));
       console.log('  ⚠ NEVERIFICAT (fără internet: niciun link n-a răspuns, toate cu eroare de rețea): ' + [...linkuri.keys()].join(', ')); return;
     }
+    if (raspuns && doarDinRO.length) console.log('  ⚠ DE VERIFICAT MANUAL, DIN ROMÂNIA (anpc.ro nu răspunde serverelor din străinătate): ' + doarDinRO.join(', '));
     assert.deepStrictEqual(rau, [], 'linkuri din subsol care nu răspund');
   });
   t('nicio eroare JavaScript', async () => { assert.deepStrictEqual(S.erori, []); });
