@@ -18,5 +18,6 @@ Au nevoie de Node 18+ și Playwright (`npm i -g playwright`). Firebase e simulat
 | site-consimtamant | cookie-uri doar după acord, bifa de acord pe formulare |
 | site-securitate | " / <script> / javascript: din CRM nu rulează pe vânzări, proiecte, fișe, prima pagină; o singură escapare (assets/siguranta.js) |
 | site-antet | antetul la 1280 / 1366 / 1440 (și cu bara de derulare Windows): nimic suprapus, nimic pe două rânduri; pe telefon fără bara de sus, zi / noapte în antet, titlul din hero întreg fără derulare, pagina nu e mai lată decât ecranul, telefonul pe un rând, fără bula WhatsApp peste bara de jos |
+| site-politica | politica ↔ codul: cookie-uri, localStorage, IndexedDB declarate = cele scrise efectiv; linkurile externe din subsol răspund (cere internet; fără: `IMONDO_FARA_RETEA=1` → NEVERIFICAT) |
 
 O corecție nouă vine cu testul ei, care trebuie să pice pe codul vechi.
