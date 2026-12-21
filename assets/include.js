@@ -63,7 +63,7 @@
         <li><a href="${B}contact.html"${a('contact')} data-t="nav_contact">Contact</a></li>
       </ul>
       <div class="nav-r">
-        <a href="tel:${PHONE}" class="btn btn-ol" style="padding:.6rem 1.1rem;font-size:.91rem">${PHONE_FMT}</a>
+        <a href="tel:${PHONE}" class="btn btn-ol nav-tel">${PHONE_FMT}</a>
         <a href="${B}contact.html" class="btn btn-dk" data-t="nav_cta">Consultanță gratuită</a>
       </div>
       <button class="hbg" id="hbg"><span></span><span></span><span></span></button>
@@ -156,7 +156,8 @@
   /* ── NAV scroll + meniu mobil ── */
   window.addEventListener('scroll',()=>{ const n=document.getElementById('nav'); if(n) n.classList.toggle('s', scrollY>40); });
   const hbg=document.getElementById('hbg'), mobNav=document.getElementById('mobNav');
-  if(hbg) hbg.addEventListener('click',()=>mobNav.classList.toggle('open'));
+  // meniul compact se deschide exact sub antet (deasupra e banda de sus până la derulare)
+  if(hbg) hbg.addEventListener('click',()=>{ const b=Math.max(0,Math.round(document.getElementById('nav').getBoundingClientRect().bottom)); mobNav.style.top=b+'px'; mobNav.style.maxHeight='calc(100vh - '+b+'px)'; mobNav.classList.toggle('open'); });
   document.addEventListener('click',e=>{
     if(mobNav && mobNav.classList.contains('open') && !mobNav.contains(e.target) && !document.getElementById('nav').contains(e.target))
       mobNav.classList.remove('open');

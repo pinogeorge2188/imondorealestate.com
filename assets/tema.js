@@ -27,12 +27,19 @@
   }
   function comuta() { var t = curenta() === 'dark' ? 'light' : 'dark'; try { localStorage.setItem(KEY, t); } catch (e) {} aplica(t); }
   /* butonul: imediat după selectorul de limbă, în afara zonei care se ascunde pe telefon */
+  /* pe telefon banda de sus e ascunsă (17.12.2026) → al doilea buton, în antet, lângă meniul ☰ (vizibil doar pe telefon, din tema.css) */
   function monteaza() {
-    if (document.querySelector('.tema-btn')) return true;
-    var bar = document.querySelector('.lang-bar'); if (!bar) return false;
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'tema-btn'; b.addEventListener('click', comuta);
-    var left = bar.querySelector('.lang-bar-left');
-    if (left && left.nextSibling) bar.insertBefore(b, left.nextSibling); else bar.appendChild(b);
+    var bar = document.querySelector('.lang-bar'), nav = document.querySelector('#nav .nav-in');
+    if (!bar || !nav) return false;
+    if (!bar.querySelector('.tema-btn')) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'tema-btn'; b.addEventListener('click', comuta);
+      var left = bar.querySelector('.lang-bar-left');
+      if (left && left.nextSibling) bar.insertBefore(b, left.nextSibling); else bar.appendChild(b);
+    }
+    if (!nav.querySelector('.tema-btn')) {
+      var n = document.createElement('button'); n.type = 'button'; n.className = 'tema-btn tema-nav'; n.addEventListener('click', comuta);
+      var hbg = nav.querySelector('.hbg'); if (hbg) nav.insertBefore(n, hbg); else nav.appendChild(n);
+    }
     aplica(curenta());
     return true;
   }

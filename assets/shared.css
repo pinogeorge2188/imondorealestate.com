@@ -269,3 +269,24 @@ footer{background:var(--ink);padding:5rem 4% 0}
 @media(max-width:1200px){.fgrid{grid-template-columns:1fr 1fr}}
 @media(max-width:1024px){.nav-links,.nav-r{display:none}.hbg{display:flex}.lang-bar-left{display:none}}
 @media(max-width:768px){.section{padding-top:70px;padding-bottom:70px}.page-hero{padding-top:60px;padding-bottom:60px}.fgrid{grid-template-columns:1fr}.fbot-row{flex-direction:column;text-align:center;gap:1rem}}
+.nav-tel{padding:.6rem 1.1rem;font-size:.91rem}
+
+/* ── ANTET PE LAPTOP ȘI TELEFON (17.12.2026) ──────────────────────────────────────────────
+   Aranjarea completă (meniu + telefon + „Consultanță gratuită”) are nevoie de ~1370 px de conținut.
+   Înainte se aplica de la 1025 px în sus → între 1025 și ~1440 (laptopul de 1366 cu bara de derulare are ~1350)
+   meniul, telefonul și butonul se înghesuiau, iar textele treceau pe două rânduri.
+   ≥ 1440: neschimbat.  1280–1439: aceeași aranjare, spațiere mai strânsă.  ≤ 1279: meniul compact (☰).
+   ≤ 768 (telefon): fără banda de sus (telefonul și emailul sunt în bara fixă de jos); butonul zi / noapte trece în antet. */
+.nav-links a,.nav-r .btn,a[href^="tel:"]{white-space:nowrap}
+@media(max-width:1439px){
+  .nav-links{gap:1.5rem}
+  .nav-links a{letter-spacing:.07em}
+  .nav-r{gap:.5rem}
+  .nav-r .btn{padding:.6rem 1rem}
+  .nav-r .nav-tel{padding:.6rem .9rem}
+}
+@media(max-width:1279px){.nav-links,.nav-r{display:none}.hbg{display:flex}}
+@media(max-width:768px){
+  .lang-bar{display:none}
+  .wa{display:none}   /* WhatsApp e deja în bara fixă de jos */
+}
