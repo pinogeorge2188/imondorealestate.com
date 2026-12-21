@@ -17,7 +17,8 @@
                    în cookie-uri / localStorage / sessionStorage / IndexedDB trebuie să fie deja în (1)+(2).
    SUBSOL    = fiecare link extern (http/https) din subsolul paginilor trebuie să răspundă (< 400, după redirecționări).
                Fără internet (IMONDO_FARA_RETEA=1, sau niciun link nu răspunde și toate dau eroare de rețea) partea asta
-               e marcată NEVERIFICAT (⚠), nu „trecută” în tăcere.
+               e marcată NEVERIFICAT (⚠), nu „trecută” în tăcere. Cu IMONDO_RETEA_OBLIGATORIE=1 (GitHub Actions, lunar)
+               NEVERIFICAT devine eșec: acolo e internet, deci un link mort chiar pică.
    ÎN AȘTEPTARE = nepotrivirile cunoscute din _teste/politica-in-asteptare.json (textul politicii așteaptă avizul juridic):
                afișate ca listă ⚠, nu ca eșec. Pică pe o nepotrivire NOUĂ sau pe una rezolvată rămasă în listă. */
 const assert = require('assert'), fs = require('fs'), path = require('path'), { porneste, ruleaza, SITE } = require('./_comun');
@@ -124,7 +125,9 @@ if (META) adauga('_fbp', 'cookie (Meta Pixel)', 'assets/consent.js');
     }
     await c.close();
     assert.ok(linkuri.size, 'niciun link extern găsit în subsol — selectorul nu mai e bun');
-    if (process.env.IMONDO_FARA_RETEA === '1') { console.log('  ⚠ NEVERIFICAT (IMONDO_FARA_RETEA=1): ' + [...linkuri.keys()].join(', ')); return; }
+    // în GitHub Actions (verificarea lunară) internetul e obligatoriu: NEVERIFICAT acolo = eșec, nu avertisment
+    const OBLIGATORIU = process.env.IMONDO_RETEA_OBLIGATORIE === '1';
+    if (process.env.IMONDO_FARA_RETEA === '1') { assert.ok(!OBLIGATORIU, 'IMONDO_FARA_RETEA și IMONDO_RETEA_OBLIGATORIE împreună'); console.log('  ⚠ NEVERIFICAT (IMONDO_FARA_RETEA=1): ' + [...linkuri.keys()].join(', ')); return; }
     const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
     const rau = []; let raspuns = 0;
     for (const [u, f] of linkuri) {
@@ -139,6 +142,7 @@ if (META) adauga('_fbp', 'cookie (Meta Pixel)', 'assets/consent.js');
     // niciun link n-a dat măcar un cod HTTP, toate cu eroare de rețea (DNS / conexiune) → nu avem internet: NEVERIFICAT, nu eșec.
     // Dacă măcar unul răspunde, internetul e acolo și orice link mort pică testul.
     if (!raspuns && rau.length === linkuri.size && rau.every(x => /→ (ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ENETUNREACH|EHOSTUNREACH|ETIMEDOUT|UND_ERR_\w+|TimeoutError|fetch failed|The operation was aborted.*)$/.test(x))) {
+      assert.ok(!OBLIGATORIU, 'IMONDO_RETEA_OBLIGATORIE=1, dar niciun link n-a răspuns (fără internet?): ' + rau.join('; '));
       console.log('  ⚠ NEVERIFICAT (fără internet: niciun link n-a răspuns, toate cu eroare de rețea): ' + [...linkuri.keys()].join(', ')); return;
     }
     assert.deepStrictEqual(rau, [], 'linkuri din subsol care nu răspund');
