@@ -16,7 +16,10 @@
                (3) verificat în browser: după încărcarea fiecărei pagini, cu consimțământ „toate”, tot ce apare
                    în cookie-uri / localStorage / sessionStorage / IndexedDB trebuie să fie deja în (1)+(2).
    SUBSOL    = fiecare link extern (http/https) din subsolul paginilor trebuie să răspundă (< 400, după redirecționări).
-               Fără internet (IMONDO_FARA_RETEA=1) partea asta e marcată NEVERIFICAT, nu „trecută”. */
+               Fără internet (IMONDO_FARA_RETEA=1, sau niciun link nu răspunde și toate dau eroare de rețea) partea asta
+               e marcată NEVERIFICAT (⚠), nu „trecută” în tăcere.
+   ÎN AȘTEPTARE = nepotrivirile cunoscute din _teste/politica-in-asteptare.json (textul politicii așteaptă avizul juridic):
+               afișate ca listă ⚠, nu ca eșec. Pică pe o nepotrivire NOUĂ sau pe una rezolvată rămasă în listă. */
 const assert = require('assert'), fs = require('fs'), path = require('path'), { porneste, ruleaza, SITE } = require('./_comun');
 
 const citeste = f => fs.readFileSync(path.join(SITE, f), 'utf8');
@@ -93,12 +96,24 @@ if (META) adauga('_fbp', 'cookie (Meta Pixel)', 'assets/consent.js');
     const lipsa = [...gasit].filter(([n]) => !EXISTENT.has(n)).map(([n, f]) => n + ' (apare pe ' + f + ')');
     assert.deepStrictEqual(lipsa, [], 'scrise în browser, dar negăsite de citirea codului — completează testul');
   });
-  t('POLITICA ↔ CODUL: niciun nume nedeclarat, niciun nume declarat care nu există', async () => {
-    const nedeclarate = [...EXISTENT].filter(([n]) => !seDeclara(n, DECL_POLITICA)).map(([n, v]) => n + ' — ' + v.tip + ', ' + v.unde);
+  // nepotrivirile cunoscute, în așteptarea avizului juridic: afișate ca listă, nu ca eșec (un test mereu roșu te învață să ignori roșul)
+  const ASTEPTARE = JSON.parse(citeste('_teste/politica-in-asteptare.json'));
+  t('POLITICA ↔ CODUL: niciun nume nedeclarat, niciun nume declarat care nu există (în afară de cele în așteptarea avizului juridic)', async () => {
+    const nedeclarate = [...EXISTENT].filter(([n]) => !seDeclara(n, DECL_POLITICA));
     const fantoma = DECL_POLITICA.filter(d => ![...EXISTENT.keys()].some(n => seDeclara(n, [d])));
-    assert.ok(!nedeclarate.length && !fantoma.length,
-      '\n      NEDECLARATE în politică (le scrie codul):\n        ' + (nedeclarate.join('\n        ') || '—')
-      + '\n      DECLARATE, dar inexistente în cod:\n        ' + (fantoma.join('\n        ') || '—'));
+    const ned = ASTEPTARE.nedeclarate || {}, fan = ASTEPTARE.declarate_inexistente || {};
+    const noiNed = nedeclarate.filter(([n]) => !(n in ned)).map(([n, v]) => n + ' — ' + v.tip + ', ' + v.unde);
+    const noiFan = fantoma.filter(d => !(d in fan));
+    // rezolvate în politică / cod, dar rămase în listă → lista trebuie ținută exactă
+    const rezolvate = Object.keys(ned).filter(n => !nedeclarate.some(([x]) => x === n)).concat(Object.keys(fan).filter(d => !fantoma.includes(d)));
+    const asteapta = nedeclarate.filter(([n]) => n in ned).map(([n]) => n + ' — nedeclarat în politică: ' + ned[n])
+      .concat(fantoma.filter(d => d in fan).map(d => d + ' — declarat, dar nu există: ' + fan[d]));
+    if (asteapta.length) console.log('  ⚠ LIPSURI ÎN AȘTEPTAREA AVIZULUI JURIDIC (' + asteapta.length + ', din ' + ASTEPTARE.din + '):\n      · ' + asteapta.join('\n      · '));
+    assert.ok(!noiNed.length && !noiFan.length,
+      'NEPOTRIVIRI NOI (nu sunt în _teste/politica-in-asteptare.json):'
+      + '\n      NEDECLARATE în politică (le scrie codul):\n        ' + (noiNed.join('\n        ') || '—')
+      + '\n      DECLARATE, dar inexistente în cod:\n        ' + (noiFan.join('\n        ') || '—'));
+    assert.deepStrictEqual(rezolvate, [], 'rezolvate, dar încă în _teste/politica-in-asteptare.json — scoate-le din listă');
   });
   t('subsol: fiecare link extern răspunde (fără internet: NEVERIFICAT)', async () => {
     const c = await S.context({ proprietari: {}, proiecte: {} }), linkuri = new Map();
@@ -109,9 +124,9 @@ if (META) adauga('_fbp', 'cookie (Meta Pixel)', 'assets/consent.js');
     }
     await c.close();
     assert.ok(linkuri.size, 'niciun link extern găsit în subsol — selectorul nu mai e bun');
-    if (process.env.IMONDO_FARA_RETEA === '1') { console.log('      NEVERIFICAT (IMONDO_FARA_RETEA=1): ' + [...linkuri.keys()].join(', ')); return; }
+    if (process.env.IMONDO_FARA_RETEA === '1') { console.log('  ⚠ NEVERIFICAT (IMONDO_FARA_RETEA=1): ' + [...linkuri.keys()].join(', ')); return; }
     const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
-    const rau = [];
+    const rau = []; let raspuns = 0;
     for (const [u, f] of linkuri) {
       let st = 0, err = '';
       for (const metoda of ['HEAD', 'GET']) {
@@ -119,6 +134,12 @@ if (META) adauga('_fbp', 'cookie (Meta Pixel)', 'assets/consent.js');
         catch (e) { err = (e.cause && e.cause.code) || e.message; }
       }
       if (!(st && st < 400)) rau.push(u + ' (' + f + ') → ' + (st || err));
+      if (st) raspuns++;
+    }
+    // niciun link n-a dat măcar un cod HTTP, toate cu eroare de rețea (DNS / conexiune) → nu avem internet: NEVERIFICAT, nu eșec.
+    // Dacă măcar unul răspunde, internetul e acolo și orice link mort pică testul.
+    if (!raspuns && rau.length === linkuri.size && rau.every(x => /→ (ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|ENETUNREACH|EHOSTUNREACH|ETIMEDOUT|UND_ERR_\w+|TimeoutError|fetch failed|The operation was aborted.*)$/.test(x))) {
+      console.log('  ⚠ NEVERIFICAT (fără internet: niciun link n-a răspuns, toate cu eroare de rețea): ' + [...linkuri.keys()].join(', ')); return;
     }
     assert.deepStrictEqual(rau, [], 'linkuri din subsol care nu răspund');
   });

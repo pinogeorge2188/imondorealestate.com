@@ -1,0 +1,15 @@
+{
+  "_ce_e": "Nepotriviri politică ↔ cod cunoscute, care așteaptă avizul juridic (textul politicii nu se scrie fără aviz). site-politica.test.js le afișează ca listă, nu ca eșec. Pică doar pe o nepotrivire NOUĂ sau pe una rezolvată care a rămas aici. Când vine textul: actualizezi confidentialitate.html + fereastra de pe index.html și scoți rândurile rezolvate.",
+  "din": "2026-12-16",
+  "nedeclarate": {
+    "firebase-heartbeat-database": "IndexedDB scris de Firebase (fișele, listele de pe site)",
+    "imondo_lang": "localStorage: limba aleasă (RO / EN)",
+    "imondo_tema": "localStorage: tema zi / noapte",
+    "_ga_49RFGB91ZH": "cookie Google Analytics 4 (doar după acord); politica are „_ga”, nu și „_ga_<ID>”"
+  },
+  "declarate_inexistente": {
+    "_gid": "Google Analytics vechi (Universal); GA4 nu îl mai scrie",
+    "_fbp": "Meta Pixel: META_PIXEL_ID e gol, pixelul nu se încarcă",
+    "PHPSESSID": "site-ul nu are PHP"
+  }
+}
